@@ -12,6 +12,26 @@ Os arquivos brutos ficam em `raw/` e são ignorados pelo Git. Os arquivos
 processados pequenos podem ser versionados para que o benchmark seja
 reproduzível sem repetir o download.
 
+Preparação reproduzível:
+
+```sh
+python3 Tools/build_lithology_mapping.py \
+  Resources/real_river/remanso_sobradinho/intermediate/Remanso_Sobradinho/Litologia/remanso_sobradinho_lito.shp \
+  Resources/real_river/remanso_sobradinho/lithology_mapping.csv
+
+python3 Tools/prepare_real_river.py \
+  Resources/real_river/remanso_sobradinho/intermediate/hyd_sa_dem_15s.tif \
+  Resources/real_river/remanso_sobradinho/intermediate/Remanso_Sobradinho/Hidrografia/remanso_sobradinho_drenagem_unifilar_l.shp \
+  Resources/real_river/remanso_sobradinho/intermediate/Remanso_Sobradinho/Litologia/remanso_sobradinho_lito.shp \
+  Resources/real_river/remanso_sobradinho/lithology_mapping.csv \
+  Resources/real_river/remanso_sobradinho \
+  --river-name "Rio São Francisco" \
+  --geology-field COD_UNI_ES
+```
+
+O comando requer as dependências listadas em
+[`Tools/requirements-real-river.txt`](../../Tools/requirements-real-river.txt).
+
 Este diretório recebe o pacote gerado por `Tools/prepare_real_river.sh`.
 Arquivos esperados:
 
