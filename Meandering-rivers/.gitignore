@@ -42,3 +42,8 @@ Temp/
 *.app
 __pycache__/
 *.pyc
+
+# Dados geoespaciais brutos são obtidos pelos scripts de preparação e não são
+# versionados devido ao tamanho dos arquivos.
+Resources/real_river/*/raw/
+Resources/real_river/*/intermediate/

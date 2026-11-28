@@ -2,8 +2,9 @@
 
 ## Fontes recomendadas
 
-Para o primeiro experimento, escolha um trecho meandrante do Rio São Francisco
-na região Juazeiro–Petrolina e baixe:
+Para o primeiro experimento real, usamos o trecho do Rio São Francisco
+disponibilizado no pacote regional Remanso–Sobradinho e selecionamos a maior
+geometria contínua da camada hidrográfica. A preparação usa:
 
 1. a rede hidrográfica na ANA/SNIRH;
 2. o MDE em GeoTIFF no IBGE;
@@ -14,13 +15,31 @@ Fontes oficiais:
 - [ANA/SNIRH](https://www2.snirh.gov.br/portal/snirh)
 - [MDE do IBGE](https://www.ibge.gov.br/geociencias/modelos-digitais-de-superficie/modelos-digitais-de-superficie/10856-.html)
 - [downloads do GeoSGB](https://geosgb.sgb.gov.br/downloads/)
-- [HydroSHEDS, alternativa global](https://www.hydrosheds.org/products)
+- [HydroSHEDS, DEM alternativo](https://www.hydrosheds.org/hydrosheds-core-downloads)
+
+O MDE do IBGE não cobre Remanso–Sobradinho nas coleções RJ25, SC25 e SPMGGO50.
+Por isso, o caso versionado usa o DEM GeoTIFF HydroSHEDS de 15 segundos para a
+América do Sul e registra essa escolha no manifesto.
+
+Fonte vetorial usada no caso:
+
+- [SIG geológico ARIM Remanso–Sobradinho](https://rigeo.sgb.gov.br/bitstream/doc/18814/10/sig_remanso_sobradinho_vr.zip)
+
+O pacote do SGB fornece simultaneamente a camada `Litologia` e a camada
+`Hidrografia`. O campo `E` não é fornecido pelo mapa: ele é criado por uma
+tabela de mapeamento das unidades geológicas para uma proxy relativa de
+erodibilidade.
 
 O trecho deve ser um recorte espacial pequeno, com uma única linha de rio e
 sem barragens ou bifurcações dentro da área escolhida. O MDE e o mapa
 geológico precisam cobrir exatamente esse recorte.
 
 ## Conversão
+
+Para reproduzir o caso real, instale GDAL ou use um ambiente Python com
+`rasterio`, `geopandas`, `pyogrio`, `pyproj` e `shapely`. A ferramenta Python
+`prepare_real_river.py` é a implementação portátil; o script `.sh` continua
+disponível para ambientes que já possuem os comandos GDAL.
 
 O script exige GDAL (`gdalwarp`, `gdal_translate`, `gdal_rasterize` e
 `ogr2ogr`) e recebe um atributo numérico no mapa geológico. Esse atributo é uma

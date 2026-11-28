@@ -1,5 +1,17 @@
 # Pacote de rio real
 
+## Caso versionado: Remanso–Sobradinho
+
+O pacote de referência é preparado a partir do trecho do Rio São Francisco
+presente no arquivo `SIG (Vetores) - Mapa Geológico: ARIM Remanso-Sobradinho`
+do GeoSGB. A linha hidrográfica e a litologia são provenientes do mesmo
+recorte regional; o relevo é o DEM HydroSHEDS 15s para a América do Sul,
+porque as coleções MDE do IBGE disponíveis não cobrem essa região.
+
+Os arquivos brutos ficam em `raw/` e são ignorados pelo Git. Os arquivos
+processados pequenos podem ser versionados para que o benchmark seja
+reproduzível sem repetir o download.
+
 Este diretório recebe o pacote gerado por `Tools/prepare_real_river.sh`.
 Arquivos esperados:
 
