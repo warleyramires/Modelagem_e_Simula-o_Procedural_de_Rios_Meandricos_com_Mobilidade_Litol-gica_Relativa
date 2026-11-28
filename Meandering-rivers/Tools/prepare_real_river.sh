@@ -60,7 +60,8 @@ gdal_translate -ot Byte -scale "$GEOLOGY_MIN" "$GEOLOGY_MAX" 0 255 \
 	"$OUTPUT/lithology_raw.tif" "$OUTPUT/lithology.png"
 
 python3 "$(dirname "$0")/centerline_to_csv.py" \
-	"$OUTPUT/centerline.geojson" "$OUTPUT/centerline.csv" 20000
+	"$OUTPUT/centerline.geojson" "$OUTPUT/centerline.csv" 20000 \
+	"$XMIN" "$YMIN" "$XMAX" "$YMAX"
 
 cat > "$OUTPUT/manifest.json" <<EOF
 {

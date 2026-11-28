@@ -16,11 +16,14 @@ def line_coordinates(geometry):
 
 
 def main():
-    if len(sys.argv) != 4:
-        print("uso: centerline_to_csv.py input.geojson output.csv domain_size", file=sys.stderr)
+    if len(sys.argv) not in (4, 8):
+        print(
+            "uso: centerline_to_csv.py input.geojson output.csv domain_radius [xmin ymin xmax ymax]",
+            file=sys.stderr,
+        )
         return 2
 
-    source, destination, domain_size = sys.argv[1], sys.argv[2], float(sys.argv[3])
+    source, destination, domain_radius = sys.argv[1], sys.argv[2], float(sys.argv[3])
     with open(source, encoding="utf-8") as handle:
         document = json.load(handle)
 
@@ -28,6 +31,18 @@ def main():
     points = line_coordinates(feature["geometry"])
     if len(points) < 4:
         raise ValueError("centerline must contain at least four points")
+
+    if len(sys.argv) == 8:
+        xmin, ymin, xmax, ymax = (float(v) for v in sys.argv[4:8])
+        span_x = max(xmax - xmin, 1.0)
+        span_y = max(ymax - ymin, 1.0)
+        with open(destination, "w", encoding="utf-8") as handle:
+            handle.write(f"# georeferenced centerline; x,y; domain is -{int(domain_radius)}..{int(domain_radius)}\n")
+            for x, y, *_ in points:
+                world_x = -domain_radius + (x - xmin) / span_x * (2.0 * domain_radius)
+                world_y = -domain_radius + (y - ymin) / span_y * (2.0 * domain_radius)
+                handle.write(f"{world_x:.9f},{world_y:.9f}\n")
+        return 0
 
     xs = [point[0] for point in points]
     ys = [point[1] for point in points]
@@ -39,8 +54,8 @@ def main():
     with open(destination, "w", encoding="utf-8") as handle:
         handle.write("# normalized centerline; x,y; domain is 0..20000\n")
         for x, y, *_ in points:
-            normalized_x = 1000.0 + (x - min_x) / span_x * (domain_size - 2000.0)
-            normalized_y = 1000.0 + (y - min_y) / span_y * (domain_size - 2000.0)
+            normalized_x = 1000.0 + (x - min_x) / span_x * (domain_radius - 2000.0)
+            normalized_y = 1000.0 + (y - min_y) / span_y * (domain_radius - 2000.0)
             handle.write(f"{normalized_x:.9f},{normalized_y:.9f}\n")
     return 0
 
