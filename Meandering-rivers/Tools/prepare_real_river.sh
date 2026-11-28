@@ -19,9 +19,9 @@ YMIN="$7"
 XMAX="$8"
 YMAX="$9"
 DEM_MIN="${10}"
-DEM_MAX="$11"
-GEOLOGY_MIN="$12"
-GEOLOGY_MAX="$13"
+DEM_MAX="${11}"
+GEOLOGY_MIN="${12}"
+GEOLOGY_MAX="${13}"
 
 if [[ -z "$DEM_MAX" ]]; then
 	echo "DEM_MIN e DEM_MAX são obrigatórios" >&2
@@ -50,7 +50,8 @@ gdal_translate -ot Byte -scale "$DEM_MIN" "$DEM_MAX" 0 255 \
 ogr2ogr -overwrite -f GeoJSON -t_srs "$TARGET_SRS" \
 	"$OUTPUT/centerline.geojson" "$CENTERLINE"
 
-gdal_rasterize -overwrite -a "$GEOLOGY_FIELD" \
+rm -f "$OUTPUT/lithology_raw.tif"
+gdal_rasterize -a "$GEOLOGY_FIELD" \
 	-te "$XMIN" "$YMIN" "$XMAX" "$YMAX" \
 	-tr "$PIXEL_SIZE" "$PIXEL_SIZE" -a_nodata 0 -ot Float32 \
 	"$GEOLOGY" "$OUTPUT/lithology_raw.tif"
