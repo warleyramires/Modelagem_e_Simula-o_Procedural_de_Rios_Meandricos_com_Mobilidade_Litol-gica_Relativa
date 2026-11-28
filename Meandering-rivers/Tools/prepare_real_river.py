@@ -15,7 +15,7 @@ from rasterio.features import rasterize
 from rasterio.transform import from_bounds
 from rasterio.warp import Resampling, reproject
 from shapely.geometry import box
-from shapely.ops import linemerge, unary_union
+from shapely.ops import linemerge, substring, unary_union
 
 
 def read_mapping(path):
@@ -71,6 +71,8 @@ def main():
 	parser.add_argument("--domain-size", type=float, default=20000.0)
 	parser.add_argument("--pixels", type=int, default=256)
 	parser.add_argument("--max-centerline-points", type=int, default=400)
+	parser.add_argument("--start-fraction", type=float, default=0.0)
+	parser.add_argument("--end-fraction", type=float, default=1.0)
 	args = parser.parse_args()
 
 	output = Path(args.output)
@@ -86,6 +88,10 @@ def main():
 		raise SystemExit("nenhuma linha foi encontrada para o rio selecionado")
 	line = largest_line(selected.geometry)
 	line = gpd.GeoSeries([line], crs=lines.crs).to_crs(args.target_srs).iloc[0]
+	if not 0.0 <= args.start_fraction < args.end_fraction <= 1.0:
+		raise SystemExit("frações do centroline devem satisfazer 0 <= início < fim <= 1")
+	if args.start_fraction > 0.0 or args.end_fraction < 1.0:
+		line = substring(line, args.start_fraction * line.length, args.end_fraction * line.length)
 
 	geology = gpd.read_file(args.geology, encoding="latin1").to_crs(args.target_srs)
 	if args.geology_field not in geology.columns:
@@ -138,13 +144,14 @@ def main():
 		"pixels": args.pixels,
 		"river_name": args.river_name,
 		"centerline_selection": "maior geometria contínua com nome do rio",
-		"terrain_source": os.path.abspath(args.dem),
-		"centerline_source": os.path.abspath(args.centerline),
-		"geology_source": os.path.abspath(args.geology),
+		"centerline_fraction": [args.start_fraction, args.end_fraction],
+		"terrain_source": os.path.relpath(args.dem, output),
+		"centerline_source": os.path.relpath(args.centerline, output),
+		"geology_source": os.path.relpath(args.geology, output),
 		"geology_field": args.geology_field,
 		"dem_range": [dem_min, dem_max],
 		"lithology_range": [lith_min, lith_max],
-		"lithology_mapping": os.path.abspath(args.mapping),
+		"lithology_mapping": os.path.relpath(args.mapping, output),
 		"lithology_encoding": "PNG 0..255 maps linearly to E 0.25..1.75",
 		"centerline_points": len(points),
 	}

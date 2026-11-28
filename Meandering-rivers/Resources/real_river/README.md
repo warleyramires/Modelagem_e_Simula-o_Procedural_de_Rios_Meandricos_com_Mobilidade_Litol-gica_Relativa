@@ -26,8 +26,15 @@ python3 Tools/prepare_real_river.py \
   Resources/real_river/remanso_sobradinho/lithology_mapping.csv \
   Resources/real_river/remanso_sobradinho \
   --river-name "Rio São Francisco" \
-  --geology-field COD_UNI_ES
+  --geology-field COD_UNI_ES \
+  --start-fraction 0.35 \
+  --end-fraction 0.55
 ```
+
+O caso usa as frações 0,35–0,55 da maior geometria contínua para evitar que
+uma volta fechada do traçado cartográfico seja interpretada pelo algoritmo de
+cutoff como uma aproximação artificial. As três variantes continuam usando o
+mesmo trecho e a mesma largura de canal (`5.0`) no benchmark real.
 
 O comando requer as dependências listadas em
 [`Tools/requirements-real-river.txt`](../../Tools/requirements-real-river.txt).

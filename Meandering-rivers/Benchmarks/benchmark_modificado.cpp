@@ -39,7 +39,7 @@ int main(int argc, char** argv)
 			? BuildLithology(scenario, terrain)
 			: BuildUniformLithology(terrain);
 		MeanderSimulation simulation(seed, terrain, mobility);
-		simulation.AddChannel(Channel(InitialPoints(scenario), 50.0));
+		simulation.AddChannel(Channel(InitialPoints(scenario), ChannelWidthForScenario(scenario)));
 		const std::vector<Vector2> initialPoints = simulation.Channels().at(0).Points();
 		const std::vector<Vector2> referencePoints = LoadRealReferenceCenterline();
 

@@ -26,6 +26,10 @@ CSVs para impedir comparações entre execuções de durações diferentes.
 
 O cenário `rio_real` só é incluído quando `REAL_RIVER_DATA_DIR` aponta para um
 pacote preparado em `Resources/real_river` ou em outro diretório compatível.
+No caso Remanso–Sobradinho, o benchmark usa largura `5.0` no domínio
+normalizado para não transformar aproximações cartográficas do traçado em
+cutoffs artificiais. A largura é idêntica na baseline e nas variantes
+modificadas.
 
 O número de repetições é controlado por `BENCHMARK_REPETITIONS`; os resultados
 versionados informam a quantidade efetivamente executada. As sementes `1234`,

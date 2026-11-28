@@ -152,6 +152,14 @@ inline std::vector<Vector2> InitialPoints(const std::string& scenario)
 	};
 }
 
+inline double ChannelWidthForScenario(const std::string& scenario)
+{
+	// O centroline real é normalizado para um domínio de 20 km. Uma largura
+	// menor evita que a rotina de cutoff trate meandros próximos, já presentes
+	// no traçado observado, como uma nova avulsão artificial.
+	return scenario == "rio_real" ? 5.0 : 50.0;
+}
+
 inline ScalarField2D BuildTerrain(const std::string& scenario)
 {
 	if (scenario == "rio_real")

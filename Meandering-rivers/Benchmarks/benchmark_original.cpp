@@ -41,7 +41,7 @@ int main(int argc, char** argv)
 		const int seed = SeedForRepeat(repeat);
 		const ScalarField2D terrain = BuildTerrain(scenario);
 		MeanderSimulation simulation(seed, terrain);
-		simulation.AddChannel(Channel(InitialPoints(scenario), 50.0));
+		simulation.AddChannel(Channel(InitialPoints(scenario), ChannelWidthForScenario(scenario)));
 		const std::vector<Vector2> initialPoints = simulation.channels.at(0).Points();
 		const std::vector<Vector2> referencePoints = LoadRealReferenceCenterline();
 
