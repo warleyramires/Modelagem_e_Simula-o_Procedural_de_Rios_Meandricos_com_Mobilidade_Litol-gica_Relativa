@@ -254,9 +254,32 @@ Essa formulação satisfaz duas propriedades operacionais. Primeiro, sob qualque
 trabalho: linguagem, bibliotecas, versão da baseline, alterações relevantes, hardware
 e parâmetros. O manual completo de instalação deve ficar no README do GitHub.}
 
-A proposta foi implementada em C++17 sobre o código público oficial disponibilizado pelos autores (\texttt{aparis69/Meandering-rivers}, commit \texttt{f5a8ef3}), utilizando exclusivamente a biblioteca cabeçalho único \texttt{stb\_image.h} já incluída no repositório para leitura de mapas em escala de cinza.
+A extensão foi implementada em C++17 sobre o repositório público de \textcite{paris2023meandering} (\texttt{aparis69/Meandering-rivers}, commit \texttt{f5a8ef3}, importado em \texttt{c86c93a}). O simulador não exige bibliotecas externas além de \texttt{stb\_image.h} (já presente na \textit{baseline}) para leitura de imagens PNG em escala de cinza. A compilação de referência utilizou \texttt{g++ 15.2.0} com as opções \texttt{-std=c++17 -O2} em ambiente Linux x86\_64 (WSL2/Alpine em contêiner limpo), garantindo portabilidade e ausência de dependências gráficas (OpenGL ou Qt).
 
-Foram modificados quatro módulos principais: (i) \texttt{Include/basics.h}, com a adição de \texttt{ScalarField2D::Mean()}; (ii) \texttt{Include/meanders.h} e \texttt{Source/meanders-simulation.cpp}, adicionando suporte \textit{opt-in} ao campo \texttt{lithology} na classe \texttt{MeanderSimulation}; e (iii) \texttt{Source/meanders-channel.cpp}, com a sobrecarga de \texttt{Channel::Migrate()} ilustrada na Listagem~\ref{lst:migrate}.
+A integração foi projetada de modo \textit{opt-in}: quando nenhum campo litológico é fornecido ao construtor de \texttt{MeanderSimulation}, a variável booleana \texttt{lithologyEnabled} permanece falsa e \texttt{MigrateAllChannels()} invoca exatamente o método original \texttt{Channel::Migrate()}. A Tabela~\ref{tab:arquivos_modificados} lista os módulos alterados e adicionados no repositório.
+
+\begin{table}[t]
+\caption{Módulos alterados e adicionados em relação à \textit{baseline}.}
+\label{tab:arquivos_modificados}
+\centering
+\scriptsize
+\begin{tabular}{p{0.39\columnwidth} p{0.53\columnwidth}}
+\toprule
+Arquivo / Diretório & Responsabilidade \\
+\midrule
+\texttt{Code/Include/basics.h} & Adição de \texttt{ScalarField2D::Mean()} para $\bar{E}$. \\
+\texttt{Code/Include/meanders.h} & Atributos \texttt{lithology}, \texttt{lithologyMean}, \texttt{lithologyEnabled} e sobrecarga de \texttt{Migrate()}. \\
+\texttt{Source/meanders-simulation.cpp} & Gerenciamento \textit{opt-in} e despacho condicional em \texttt{MigrateAllChannels()}. \\
+\texttt{Source/meanders-channel.cpp} & Amostragem bilinear na margem externa, tratamento de inflexão e aplicação de $g_i$. \\
+\texttt{Source/main.cpp} & Carregamento de mapas litológicos e exemplo \texttt{ExampleLithologyConstrained()}. \\
+\texttt{Tests/*\_regression.cpp} & Regressão litológica (7 casos), carga de PNG e alinhamento georreferenciado. \\
+\texttt{Benchmarks/} & Drivers \texttt{original}/\texttt{modificado}, agregação estatística e CSVs. \\
+\texttt{Tools/} & Scripts de pré-processamento geoespacial para cenários de rios reais. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dois detalhes de implementação afetam diretamente a reprodutibilidade. Primeiro, na classe original \texttt{ScalarField2D::GetValueBilinear()}, o primeiro índice \texttt{i} da grade percorre a coordenada vertical $Y$ (\texttt{v}) e o segundo índice \texttt{j} percorre a coordenada horizontal $X$ (\texttt{u}); ao carregar imagens PNG de dados reais em \texttt{LoadRealPng()}, as linhas são invertidas verticalmente (\texttt{pngRow = (height - 1) - row}) e os valores de $0$ a $255$ são mapeados linearmente para $E \in [0{,}25,\, 1{,}75]$. Segundo, a consulta litológica em \texttt{Channel::Migrate()} (Listagem~\ref{lst:migrate}) adiciona custo assintótico $\mathcal{O}(N)$ por passo de simulação (uma consulta bilinear em trechos curvos ou duas em inflexões para cada um dos $N$ vértices), ordem inferior à convolução a montante e à detecção de \textit{cutoffs}.
 
 \begin{lstlisting}[language=C++,caption={Trecho central da modulação litológica em \texttt{Channel::Migrate()}.},label={lst:migrate}]
 const Vector2 normal = Normalize(Tangent(i).Orthogonal());
@@ -269,6 +292,8 @@ mobility = Math::Clamp(selected / lithologyMean, mobilityMinimum, mobilityMaximu
 const double migration = baseWeight * mobility * MeanderSimulation::Dt * ptsMigrationRates[i];
 \end{lstlisting}
 
+Para experimentos em dados georreferenciados reais, foram desenvolvidos scripts em \texttt{Tools/} (\texttt{prepare\_real\_river.sh}, \texttt{prepare\_real\_river.py}, \texttt{build\_lithology\_mapping.py} e \texttt{centerline\_to\_csv.py}) que reprojetam MDE, hidrografia e unidades geológicas para SIRGAS 2000 / UTM 24S (\texttt{EPSG:31984}), normalizam as coordenadas para a caixa do simulador e geram o pacote padronizado (\texttt{terrain.png}, \texttt{lithology.png}, \texttt{centerline.csv} e \texttt{manifest.json}).
+
 % =============================================================================
 \section{Metodologia Experimental}
 % =============================================================================
@@ -277,16 +302,55 @@ parâmetros, métricas, quantidade de execuções, sementes e regras de compara�
 e proposta devem ser avaliadas sob condições equivalentes.}
 
 \subsection{Questão experimental}
-Os experimentos visam verificar (1) se a extensão preserva paridade numérica exata com a baseline sob campo uniforme $E(x,y) = c$, (2) como contrastes litológicos modulam a evolução geométrica e topológica (\textit{cutoffs}) do canal, e (3) qual é a sobrecarga de tempo por passo introduzida pela consulta bilinear na margem externa.
+Os experimentos avaliam três propriedades sob condições idênticas de entrada, discretização e sementes: (i) preservação de paridade numérica e estabilidade frente a entradas extremas ou inválidas; (ii) magnitude e direção das alterações geomorfológicas (sinuosidade e deslocamento lateral) induzidas por barreiras litológicas em cenários sintéticos e em um rio real; e (iii) separação entre o \textit{overhead} computacional estrutural e o custo adicional decorrente da evolução heterogênea do canal.
 
 \subsection{Baseline e variantes}
-A \textbf{Baseline} corresponde ao simulador original sem campo litológico (\texttt{lithologyEnabled = false}). As variantes avaliadas incluem: \textbf{Uniforme ($E=1$)} para validação de regressão; \textbf{Bimodal/Barreira} ($E = 0{,}25$ em rocha resistente e $E = 1{,}75$ em sedimento erodível); e \textbf{Mapa Contínuo} carregado via imagem em escala de cinza.
+A avaliação compara três variantes compiladas com as mesmas opções de otimização (\texttt{-std=c++17 -O2}):
+\begin{itemize}
+    \item \texttt{original}: código da \textit{baseline} extraído diretamente do commit \texttt{c86c93a}, sem o código da extensão litológica;
+    \item \texttt{modificado\_neutro}: implementação da equipe com campo litológico uniforme $E(x,y) = 1{,}0$, que isola o custo estrutural das consultas bilineares e da ramificação do código;
+    \item \texttt{modificado\_litologico}: implementação da equipe com campo litológico heterogêneo (faixas sintéticas $E \in \{0{,}25,\, 1{,}0,\, 1{,}75\}$ ou mapa geológico real), que mede o efeito geomorfológico e o custo total.
+\end{itemize}
 
 \subsection{Dados, modelos ou cenas}
-Utilizamos domínios de $10\,\text{km} \times 10\,\text{km}$ discretizados em grades $256 \times 256$ (ou imagens de entrada em \texttt{Resources/}), canal inicial com $7$ pontos de controle e largura $w = 50\,\text{m}$, distância de reamostragem $\Delta s = 50\,\text{m}$ e semente fixa inicial \texttt{seed = 1234} (estendida para múltiplas sementes na análise estocástica).
+A Tabela~\ref{tab:parametros} resume as constantes geomorfológicas fixas em todas as variantes. O \textit{benchmark} ampliado combina seis cenários executados em quatro durações ($500$, $750$, $1000$ e $1500$ passos) e três sementes pseudoaleatórias (\texttt{1234}, \texttt{4321} e \texttt{9999}), totalizando $216$ simulações ($3 \times 6 \times 4 \times 3$):
+\begin{enumerate}
+    \item \texttt{plano}: terreno plano $256 \times 256$ ($10 \times 10\,\text{km}$), canal horizontal de $(-7500, 0)$ a $(7500, 0)$ e faixas litológicas paralelas ao eixo $X$ ($|y| > 3000\,\text{m}$);
+    \item \texttt{litologia\_plana}: mesmo terreno plano, porém com faixas litológicas transversais ao canal ao longo do eixo $X$ ($x < -3000\,\text{m}: E=0{,}25$; região central: $E=1{,}0$; $x > 3000\,\text{m}: E=1{,}75$);
+    \item \texttt{avulsao}: terreno plano com disparo de duas avulsões em $70\%$ do total de passos ($350$, $525$, $700$ e $1050$);
+    \item \texttt{terreno}: relevo senoidal $h(x,y) = 400 + 250\sin(x/1800)\cos(y/2200)$, canal vertical de $(0, -8500)$ a $(0, 8500)$ cruzando faixas $E \in \{0{,}25,\, 1{,}0,\, 1{,}75\}$;
+    \item \texttt{relevo\_litologia}: relevo composto adicionando $120\sin((x+y)/900)$ ao cenário \texttt{terreno}, combinando restrição topográfica e contraste litológico;
+    \item \texttt{rio\_real}: trecho real do Rio São Francisco em Juazeiro (BA) / Petrolina (PE) ($20 \times 20\,\text{km}$, grade $400 \times 400$, $100\,\text{m/px}$ em \texttt{EPSG:31984}), combinando MDE Copernicus GLO-30 ($30\,\text{m}$), mapa geológico IBGE 1:250.000 (Folha SC24, $47$ polígonos) e eixo principal IBGE BC250 ($217$ vértices). Para evitar \textit{cutoffs} artificiais sobre curvas fechadas já existentes no traçado cartográfico normalizado, todas as variantes utilizam $w = 5{,}0\,\text{m}$ nesse cenário. Um segundo recorte georreferenciado (ARIM Remanso--Sobradinho / GeoSGB + HydroSHEDS 15s, $256 \times 256$, $400$ vértices, $79$ unidades litológicas mapeadas) foi versionado em \texttt{Resources/real\_river/remanso\_sobradinho/} para validação do \textit{pipeline} de preparação.
+\end{enumerate}
 
-\subsection{Métricas e protocolo}
-Adotamos quatro métricas objetivas: (i) erro geométrico máximo $L_\infty$ entre vértices correspondentes na regressão $E=1$; (ii) sinuosidade temporal $S(t) = L(t)/\|\mathbf{p}_{N-1} - \mathbf{p}_0\|_2$ e comprimento de onda $\lambda$; (iii) contagem de eventos de \textit{cutoff}; e (iv) tempo de execução por passo (mediana em ms).
+\begin{table}[t]
+\caption{Constantes físicas e parâmetros fixos do simulador em todas as variantes.}
+\label{tab:parametros}
+\centering
+\scriptsize
+\begin{tabular}{llr}
+\toprule
+Parâmetro & Descrição & Valor \\
+\midrule
+$\Delta t$ & Passo temporal (\texttt{Dt}) & $9{,}4608 \times 10^6\,\text{s}$ ($\approx 109{,}5\,\text{d}$) \\
+$\Omega,\, \Gamma$ & Pesos local e a montante & $-1{,}0$;\, $2{,}5$ \\
+$k_1,\, C_f$ & Taxa local e fator de atrito & $60\,\text{m/ano}$;\, $0{,}011$ \\
+$\Delta s$ & Distância de reamostragem & $50{,}0\,\text{m}$ \\
+$w$ & Largura do canal (sintético / real) & $50{,}0\,\text{m}$ / $5{,}0\,\text{m}$ \\
+$[g_{\min}, g_{\max}]$ & Limites do fator litológico & $[0{,}25,\, 2{,}0]$ \\
+Sementes & Repetições determinísticas & \texttt{1234}, \texttt{4321}, \texttt{9999} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Métricas, padrão de realismo e protocolo}
+Para responder de forma objetiva ao quão realística e computacionalmente viável é a proposta, estabelecemos quatro critérios quantitativos de avaliação:
+\begin{enumerate}
+    \item \textbf{Padrão geomorfológico de sinuosidade ($\sigma$):} Na classificação fluvial adotada por \textcite{paris2023meandering} (Tabela~3 do artigo de referência), um canal apresenta regime meândrico realista para $\sigma > 1{,}5$, com rios de referência situados na faixa $\sigma \in [1{,}9,\, 3{,}8]$ (média típica entre $2{,}4$ e $3{,}1$). A modulação litológica é considerada morfometricamente plausível quando altera a geometria mantendo a sinuosidade média dentro desse envelope realista, sem colapso retilíneo ($\sigma \to 1$) nem divergência numérica.
+    \item \textbf{Invariantes de regressão e monotonicidade física:} Uma bateria dedicada (\texttt{Tests/lithology\_regression.cpp}) exige sete condições: paridade $L_\infty \le 10^{-9}$ sob $E=1$ em $50$ passos (\texttt{e1}); ordenação monotônica na qual o deslocamento lateral máximo em substrato resistente ($E=0{,}5$) é estritamente menor que em substrato erodível ($E=1{,}5$) (\texttt{ordering}); estabilidade em pontos de inflexão (\texttt{inflection}); saturação exata nos limites $0{,}25$ e $2{,}0$ (\texttt{clamp}); retorno ao fator neutro fora do domínio (\texttt{fallback}); proteção contra campos zero, negativos ou \texttt{NaN} (\texttt{invalid}); e restauração da \textit{baseline} após \texttt{ClearLithologyField()} (\texttt{clear}).
+    \item \textbf{Aderência média no cenário real (\texttt{rio\_real}):} O teste \texttt{real\_river\_alignment\_regression.cpp} compara as médias espaciais amostradas ao longo dos $217$ vértices do Rio São Francisco com as médias globais do domínio $400 \times 400$, exigindo $\bar{h}_{\text{rio}} < \bar{h}_{\text{dom}}$ (encaixe no fundo do vale) e $\bar{E}_{\text{rio}} > \bar{E}_{\text{dom}}$ (predomínio de aluviões holocênicos \texttt{N4a} no leito frente ao embasamento cristalino circundante).
+    \item \textbf{Critério de custo computacional ($\le 5\%$):} O tempo de execução é cronometrado com \texttt{std::chrono::steady\_clock} exclusivamente sobre o laço de passos, reportando mediana, percentil 95 (p95), desvio padrão e \textit{overhead} percentual relativo à variante \texttt{original} e à \texttt{modificado\_neutro}. Um \textit{overhead} mediano de até $5\%$ caracteriza custo estrutural compatível; valores acima de $5\%$ requerem justificativa por variação geométrica efetiva ou mudança no número de vértices simulados.
+\end{enumerate}
 
 % =============================================================================
 \section{Resultados}
