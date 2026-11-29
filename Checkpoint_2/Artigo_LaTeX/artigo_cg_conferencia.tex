@@ -107,6 +107,7 @@
   showstringspaces=false,
   columns=fullflexible
 }
+\renewcommand{\lstlistingname}{Listagem}
 
 % -----------------------------------------------------------------------------
 % Orientações didáticas
@@ -149,14 +150,14 @@
 \begin{minipage}{0.94\textwidth}
 \fontsize{8.5}{9.5}\selectfont
 \noindent\textbf{Resumo.}
-Simuladores procedurais de rios meândricos baseados na linha central reproduzem migração lateral, \textit{cutoffs} e avulsões em escala quilométrica, mas assumem resistência lateral uniforme do solo em planícies de baixa declividade. Este trabalho estende o simulador cinemático de referência com um campo escalar bidimensional independente de mobilidade litológica relativa $E(x,y)$, amostrado por interpolação bilinear na margem externa (\textit{cut bank}) a meia largura ($w/2$) do canal, com média bilateral nos pontos de inflexão. O fator normalizado $g_i = \text{clamp}(E_{\text{sel}}/\bar{E},\, 0{,}25,\, 2{,}0)$ multiplica a taxa cinemática de migração mantendo o modo original \textit{opt-in}. A implementação em C++17 foi validada em sete testes automatizados de regressão (erro $L_\infty \le 10^{-9}$ para $E=1$ em $50$ passos), em um \textit{benchmark} de $216$ execuções (seis cenários, quatro durações e três sementes) e em dados georreferenciados reais do Rio São Francisco. O custo estrutural permaneceu abaixo do critério de $5\%$ em $23$ de $24$ combinações ($-0{,}88\%$ a $+0{,}38\%$ no cenário real), com zero valores inválidos e sinuosidade mantida no envelope geomorfológico real ($\sigma \in [1{,}9,\, 3{,}8]$).
+Simuladores procedurais de rios meândricos baseados na linha central reproduzem migração lateral, \textit{cutoffs} e avulsões em escala quilométrica, mas assumem resistência lateral uniforme do solo em planícies de baixa declividade. Este trabalho estende o simulador cinemático de referência com um campo escalar bidimensional independente de mobilidade litológica relativa $E(x,y)$, amostrado por interpolação bilinear na margem externa (\textit{cut bank}) a meia largura ($w/2$) do canal, com média bilateral nos pontos de inflexão. O fator normalizado $g_i = \text{clamp}(E_{\text{sel}}/\bar{E},\, 0{,}25,\, 2{,}0)$ multiplica a taxa cinemática de migração mantendo o modo original \textit{opt-in}. A implementação em C++17 foi validada em sete testes automatizados de regressão (erro $L_\infty \le 10^{-9}$ para $E=1$ em $50$ passos), em um \textit{benchmark} de $216$ execuções (seis cenários, quatro durações e três sementes) e em dados georreferenciados reais do Rio São Francisco. O custo estrutural permaneceu abaixo do critério de $5\%$ em $23$ de $24$ combinações ($-0{,}88\%$ a $+0{,}38\%$ no cenário real), com zero valores inválidos e sinuosidade mantida no envelope geomorfológico real ($\sigma \in {[1{,}9,\, 3{,}8]}$).
 
 \vspace{3pt}
 \noindent\textbf{Palavras-chave:} Computação Gráfica; Modelagem Procedural de Terrenos; Rios Meândricos; Mobilidade Litológica.
 
 \vspace{5pt}
 \noindent\textbf{Abstract.}
-Centerline-based procedural meandering river simulators reproduce lateral migration, cutoffs, and avulsions at kilometer scales, yet assume uniform lateral bank resistance across low-slope floodplains. This work extends the reference kinematic simulator with an independent 2D scalar field of relative lithologic mobility $E(x,y)$, bilinearly sampled at the outer cut bank at half-width ($w/2$) distance from the centerline, with bilateral averaging at inflection points. The normalized factor $g_i = \text{clamp}(E_{\text{sel}}/\bar{E},\, 0.25,\, 2.0)$ multiplies the kinematic migration rate while preserving the baseline via opt-in activation. The C++17 implementation was validated through seven regression invariants ($L_\infty \le 10^{-9}$ for $E=1$ over $50$ steps), a $216$-run benchmark (six scenarios, four durations, and three seeds), and georeferenced real-river data from the S\~ao Francisco River. Structural overhead remained within the $5\%$ threshold in $23$ of $24$ combinations ($-0.88\%$ to $+0.38\%$ on the real river), with zero invalid values and mean sinuosity preserved within the natural geomorphological range ($\sigma \in [1.9,\, 3.8]$).
+Centerline-based procedural meandering river simulators reproduce lateral migration, cutoffs, and avulsions at kilometer scales, yet assume uniform lateral bank resistance across low-slope floodplains. This work extends the reference kinematic simulator with an independent 2D scalar field of relative lithologic mobility $E(x,y)$, bilinearly sampled at the outer cut bank at half-width ($w/2$) distance from the centerline, with bilateral averaging at inflection points. The normalized factor $g_i = \text{clamp}(E_{\text{sel}}/\bar{E},\, 0.25,\, 2.0)$ multiplies the kinematic migration rate while preserving the baseline via opt-in activation. The C++17 implementation was validated through seven regression invariants ($L_\infty \le 10^{-9}$ for $E=1$ over $50$ steps), a $216$-run benchmark (six scenarios, four durations, and three seeds), and georeferenced real-river data from the S\~ao Francisco River. Structural overhead remained within the $5\%$ threshold in $23$ of $24$ combinations ($-0.88\%$ to $+0.38\%$ on the real river), with zero invalid values and mean sinuosity preserved within the natural geomorphological range ($\sigma \in {[1.9,\, 3.8]}$).
 
 \vspace{3pt}
 \noindent\textbf{Keywords:} Computer Graphics; Procedural Terrain Modeling; Meandering Rivers; Lithologic Mobility.
@@ -191,7 +192,7 @@ As contribuições deste artigo são:
 a técnica que será modificada. Discuta apenas a literatura necessária para posicionar
 a proposta. Verifique trabalhos posteriores antes de afirmar novidade.}
 
-Métodos de síntese fluvial em Computação Gráfica dividem-se em três famílias principais. A primeira reúne técnicas procedurais estáticas que geram redes hidrográficas por deslocamento de ponto médio \parencite{kelley1988terrain}, subdivisão fractal \parencite{prusinkiewicz1993fractal} ou grafos hidrológicos associados a perfis pré-definidos da classificação de Rosgen \parencite{genevaux2013terrain, peytavie2019procedural}; por produzirem traçados fixos, esses métodos não simulam migração lateral nem formação de lagos em ferradura (\textit{oxbow lakes}). A segunda família aplica simulação física de erosão por partículas \parencite{kristof2009hydraulic}, equações de águas rasas \parencite{benes2006hydraulic} ou lei da potência do fluxo (\textit{stream power}) em escala tectônica \parencite{cordonnier2016large, schott2023large}; abordagens de partículas e águas rasas têm alto custo para domínios pluriquilométricos, enquanto modelos tectônicos operam em resoluções espaciais e temporais que não resolvem a migração lateral de meandros.
+Métodos de síntese fluvial em Computação Gráfica dividem-se em três famílias principais. A primeira reúne técnicas procedurais estáticas que geram redes hidrográficas por deslocamento de ponto médio \parencite{kelley1988terrain}, subdivisão fractal \parencite{prusinkiewicz1993fractal} ou grafos hidrológicos associados a perfis pré-definidos da classificação de Rosgen \parencite{rosgen1994classification, genevaux2013terrain, peytavie2019procedural}; por produzirem traçados fixos, esses métodos não simulam migração lateral nem formação de lagos em ferradura (\textit{oxbow lakes}). A segunda família aplica simulação física de erosão por partículas \parencite{kristof2009hydraulic}, equações de águas rasas \parencite{benes2006hydraulic} ou lei da potência do fluxo (\textit{stream power}) em escala tectônica \parencite{cordonnier2016large, schott2023large}; abordagens de partículas e águas rasas têm alto custo para domínios pluriquilométricos, enquanto modelos tectônicos operam em resoluções espaciais e temporais que não resolvem a migração lateral de meandros.
 
 A terceira família deriva das Geociências e modela o canal pela evolução temporal de sua linha central discretizada. \textcite{ikeda1981bend} e \textcite{howard1984sufficient} formularam a migração lateral como função da curvatura local combinada à ponderação das curvaturas a montante. \textcite{sylvester2019high} validaram essa formulação em medições de rios reais e mostraram que a integração a montante introduz um atraso espacial (\textit{lag}) entre curvatura máxima e migração máxima, deslocando as curvas para jusante. Simuladores estratigráficos baseados em processos, como \textcite{lopez2009process}, incorporam heterogeneidade de fácies e rochas para reconstruir depósitos tridimensionais, porém tratam canais isolados sem acoplamento interativo à topografia nem edição em tempo real.
 
@@ -231,7 +232,14 @@ Como a erosão lateral ocorre na margem côncava externa (\textit{cut bank}) da 
     \end{cases}
     \label{eq:cut_bank_offset}
 \end{equation}
-Nos pontos de inflexão ($|C(i)| \le \varepsilon_\kappa$), onde o sinal da curvatura se inverte entre vértices vizinhos, o algoritmo consulta ambas as margens ($\mathbf{p}_i - \frac{w}{2}\mathbf{n}_i$ e $\mathbf{p}_i + \frac{w}{2}\mathbf{n}_i$) por interpolação bilinear e adota a média aritmética das amostras válidas. Consultas fora de $\Omega$ ou com valores negativos ou não numéricos utilizam a média espacial $\bar{E}$ como valor de contorno neutro.
+Nos pontos de inflexão ($|C(i)| \le \varepsilon_\kappa$), onde o sinal da curvatura se inverte entre vértices vizinhos, o algoritmo consulta ambas as margens ($\mathbf{p}_i - \frac{w}{2}\mathbf{n}_i$ e $\mathbf{p}_i + \frac{w}{2}\mathbf{n}_i$) por interpolação bilinear e adota a média aritmética das amostras válidas. Consultas fora de $\Omega$ ou com valores negativos ou não numéricos utilizam a média espacial $\bar{E}$ como valor de contorno neutro. A Figura~\ref{fig:margem_externa} esquematiza essa geometria de amostragem sobre uma transição litológica.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_margem_externa.png}
+\caption{Geometria da amostragem litológica na margem externa (\textit{cut bank}) a meia largura ($w/2$) e média bilateral no ponto de inflexão.}
+\label{fig:margem_externa}
+\end{figure}
 
 Definindo a média espacial do campo sobre os $N_x \times N_y$ nós da grade como $\bar{E} = \frac{1}{N_x N_y} \sum_{u,v} E(u,v)$ e denotando por $E_{\text{sel}}(i)$ o valor amostrado na margem externa, o fator adimensional de mobilidade $g_i$ é calculado por:
 \begin{equation}
@@ -246,6 +254,26 @@ A equação de atualização do vértice passa a ser:
     \label{eq:modified_step}
 \end{equation}
 Essa formulação satisfaz duas propriedades operacionais. Primeiro, sob qualquer campo uniforme $E(x,y) = c > 0$, tem-se $E_{\text{sel}}(i) = \bar{E} = c \Rightarrow g_i = 1{,}0$, reduzindo a Equação~\eqref{eq:modified_step} exatamente à Equação~\eqref{eq:baseline_step}. Segundo, embora $g_i$ atue localmente no passo $t$, a alteração da posição de $\mathbf{p}_i(t + \Delta t)$ modifica a curvatura $C(i)$ e a convolução a montante nos passos subsequentes, propagando o efeito de barreiras litológicas para as curvas a jusante e para o instante de disparo de \textit{cutoffs}.
+
+A Listagem~\ref{lst:algoritmo} sintetiza o fluxo completo de atualização de um canal com modulação litológica ativa em um passo de tempo $\Delta t$, destacando os caminhos de amostragem unilateral (em curvas), bilateral (em inflexões) e de retorno ao valor neutro $\bar{E}$ para consultas fora do domínio ou inválidas.
+
+\begin{lstlisting}[caption={Pseudocódigo do passo de migração com amostragem litológica na margem externa.},label={lst:algoritmo}]
+Entrada: pontos {p_i}, largura w, campo E, media E_med, limites [g_min, g_max]
+Para cada vertice interno i = 1 .. N-2:
+  Se p_i nao pertence a caixa do dominio: continuar
+  Calcular pesos de extremidade w_f e declividade w_t
+  n_i <- Normalize(Tangent(i).Orthogonal())
+  C_i <- Curvature(i)
+  Se E_med > 1e-12 e E possui grade valida:
+    Se C_i > 1e-12:      E_sel <- AmostrarBilinear(E, p_i - (w/2)*n_i, padrao=E_med)
+    Senao se C_i < -1e-12: E_sel <- AmostrarBilinear(E, p_i + (w/2)*n_i, padrao=E_med)
+    Senao:               E_sel <- MediaValida(p_i - (w/2)*n_i, p_i + (w/2)*n_i, E_med)
+    g_i <- Clamp(E_sel / E_med, g_min, g_max)
+  Senao:
+    g_i <- 1.0
+  p_novo[i] <- p_i + w_f * w_t * g_i * Dt * mu_base[i] * d_mig[i]
+Atualizar {p_i} <- {p_novo}; executar Cutoffs() e Resample()
+\end{lstlisting}
 
 % =============================================================================
 \section{Implementação}
@@ -343,10 +371,54 @@ Sementes & Repetições determinísticas & \texttt{1234}, \texttt{4321}, \texttt
 \end{tabular}
 \end{table}
 
+A Tabela~\ref{tab:litologia_ibge} detalha a tabela de conversão qualitativa adotada no cenário \texttt{rio\_real} (Folha SC24 do IBGE) para mapear as unidades litológicas originais em valores normalizados de mobilidade no PNG ($[0,\, 1]$) e no simulador ($E \in [0{,}25,\, 1{,}75]$), e a Tabela~\ref{tab:recortes_reais} compara os dois pacotes georreferenciados versionados no repositório.
+
+\begin{table}[t]
+\caption{Comparação técnica dos dois pacotes georreferenciados do Rio São Francisco versionados em \texttt{Resources/real\_river/}.}
+\label{tab:recortes_reais}
+\centering
+\scriptsize
+\begin{tabular}{p{0.25\columnwidth}p{0.33\columnwidth}p{0.32\columnwidth}}
+\toprule
+Atributo & Juazeiro / Petrolina & Remanso--Sobradinho \\
+\midrule
+Projeção / Domínio & \texttt{EPSG:31984} / $20\times 20\,\text{km}$ & \texttt{EPSG:31984} / $20\times 20\,\text{km}$ \\
+Grade raster & $400 \times 400$ ($100\,\text{m/px}$) & $256 \times 256$ ($\approx 78\,\text{m/px}$) \\
+Fonte de relevo & Copernicus GLO-30 ($30\,\text{m}$) & HydroSHEDS 15s \\
+Faixa altimétrica & $354$ a $647\,\text{m}$ & $362$ a $478\,\text{m}$ \\
+Fonte geológica & IBGE 1:250.000 (SC24, 47 pol.) & GeoSGB ARIM (79 unid. \texttt{COD\_UNI\_ES}) \\
+Eixo fluvial & IBGE BC250 ($217$ vértices) & GeoSGB ($400$ vértices, fração $0{,}35$--$0{,}55$) \\
+Uso no trabalho & \textit{Benchmark} \texttt{rio\_real} & Validação do \textit{pipeline} Python \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Conversão das unidades geológicas da Folha SC24 (IBGE 1:250.000) em valores de mobilidade relativa $E$ no cenário \texttt{rio\_real}.}
+\label{tab:litologia_ibge}
+\centering
+\scriptsize
+\begin{tabular}{p{0.56\columnwidth}rr}
+\toprule
+Unidade geológica (IBGE SC24) & Proxy PNG & $E$ no simulador \\
+\midrule
+\texttt{N4a} (Aluviões Holocênicos) & 1,00 & 1,750 \\
+\texttt{N4c} (Coluviões) / \texttt{Q1e} (Dep. eólicos) & 0,90 & 1,600 \\
+\texttt{NQdl} (Cobertura Detrito-Laterítica) & 0,55 & 1,075 \\
+\texttt{Q1ct} (Formação Caatinga) & 0,45 & 0,925 \\
+\texttt{NPcma} (Formação Mandacaru) & 0,35 & 0,775 \\
+\texttt{NPcb} (Formação Barra Bonita) & 0,30 & 0,700 \\
+\texttt{A4s} (Greenstone Belt Rio Salitre) & 0,15 & 0,475 \\
+\texttt{A23gs} / \texttt{A3st} / \texttt{A2mo} (Complexos cristalinos) & 0,10 & 0,400 \\
+\texttt{PP3(G)4c} / \texttt{PP2(G)mr} (Granitoides e intrusivas) & 0,05 & 0,325 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Métricas, padrão de realismo e protocolo}
 Para responder de forma objetiva ao quão realística e computacionalmente viável é a proposta, estabelecemos quatro critérios quantitativos de avaliação:
 \begin{enumerate}
-    \item \textbf{Padrão geomorfológico de sinuosidade ($\sigma$):} Na classificação fluvial adotada por \textcite{paris2023meandering} (Tabela~3 do artigo de referência), um canal apresenta regime meândrico realista para $\sigma > 1{,}5$, com rios de referência situados na faixa $\sigma \in [1{,}9,\, 3{,}8]$ (média típica entre $2{,}4$ e $3{,}1$). A modulação litológica é considerada morfometricamente plausível quando altera a geometria mantendo a sinuosidade média dentro desse envelope realista, sem colapso retilíneo ($\sigma \to 1$) nem divergência numérica.
+    \item \textbf{Padrão geomorfológico de sinuosidade ($\sigma$):} Na classificação fluvial empírica utilizada em Geomorfologia \parencite{leopold1960river, williams1986river} e adotada por \textcite{paris2023meandering} (Tabela~3 do artigo de referência), um canal apresenta regime meândrico realista para $\sigma > 1{,}5$, com rios de referência situados na faixa $\sigma \in [1{,}9,\, 3{,}8]$ (média típica entre $2{,}4$ e $3{,}1$). A modulação litológica é considerada morfometricamente plausível quando altera a geometria mantendo a sinuosidade média dentro desse envelope realista, sem colapso retilíneo ($\sigma \to 1$) nem divergência numérica.
     \item \textbf{Invariantes de regressão e monotonicidade física:} Uma bateria dedicada (\texttt{Tests/lithology\_regression.cpp}) exige sete condições: paridade $L_\infty \le 10^{-9}$ sob $E=1$ em $50$ passos (\texttt{e1}); ordenação monotônica na qual o deslocamento lateral máximo em substrato resistente ($E=0{,}5$) é estritamente menor que em substrato erodível ($E=1{,}5$) (\texttt{ordering}); estabilidade em pontos de inflexão (\texttt{inflection}); saturação exata nos limites $0{,}25$ e $2{,}0$ (\texttt{clamp}); retorno ao fator neutro fora do domínio (\texttt{fallback}); proteção contra campos zero, negativos ou \texttt{NaN} (\texttt{invalid}); e restauração da \textit{baseline} após \texttt{ClearLithologyField()} (\texttt{clear}).
     \item \textbf{Aderência média no cenário real (\texttt{rio\_real}):} O teste \texttt{real\_river\_alignment\_regression.cpp} compara as médias espaciais amostradas ao longo dos $217$ vértices do Rio São Francisco com as médias globais do domínio $400 \times 400$, exigindo $\bar{h}_{\text{rio}} < \bar{h}_{\text{dom}}$ (encaixe no fundo do vale) e $\bar{E}_{\text{rio}} > \bar{E}_{\text{dom}}$ (predomínio de aluviões holocênicos \texttt{N4a} no leito frente ao embasamento cristalino circundante).
     \item \textbf{Critério de custo computacional ($\le 5\%$):} O tempo de execução é cronometrado com \texttt{std::chrono::steady\_clock} exclusivamente sobre o laço de passos, reportando mediana, percentil 95 (p95), desvio padrão e \textit{overhead} percentual relativo à variante \texttt{original} e à \texttt{modificado\_neutro}. Um \textit{overhead} mediano de até $5\%$ caracteriza custo estrutural compatível; valores acima de $5\%$ requerem justificativa por variação geométrica efetiva ou mudança no número de vértices simulados.
@@ -462,9 +534,16 @@ A Figura~\ref{fig:sinuosidade} mostra a evolução da sinuosidade média $\sigma
 \label{fig:sinuosidade}
 \end{figure*}
 
-No cenário \texttt{litologia\_plana} (faixas transversais em $X$), o contraste litológico elevou a sinuosidade em $+14{,}49\%$ aos $500$ passos (aceleração nas zonas $E=1{,}75$) e reduziu o deslocamento lateral máximo em $-20{,}18\%$ aos $750$ passos (contenção nas zonas $E=0{,}25$ e antecipação de \textit{cutoffs}), com tempo menor que a \textit{baseline}. Em \texttt{terreno}, a contenção pela faixa resistente reduziu sistematicamente a sinuosidade em $-11{,}61\%$ ($750$), $-13{,}83\%$ ($1000$) e $-19{,}20\%$ ($1500$ passos) e o deslocamento lateral em até $-20{,}58\%$. Em \texttt{rio\_real}, o contraste entre os aluviões \texttt{N4a} ($E=1{,}75$) e o embasamento cristalino provocou $+8{,}65\%$ no deslocamento lateral aos $500$ passos e oscilações de sinuosidade de $-6{,}70\%$ ($750$) a $+6{,}94\%$ ($1500$ passos). As Figuras~\ref{fig:comparacao} e~\ref{fig:avulsion_check} ilustram as saídas visuais do simulador principal, incluindo \texttt{meander\_lithology.ppm} e os operadores de avulsão.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_deslocamento_tempo.png}
+\caption{Escalabilidade temporal e contenção lateral: (a) crescimento do tempo mediano de execução em \texttt{rio\_real} de $500$ a $1500$ passos, evidenciando a sobreposição entre \texttt{original} e \texttt{modificado\_neutro}; (b) variação percentual do deslocamento lateral máximo ($\Delta\text{Desl.}$) da variante litológica em relação à \textit{baseline}.}
+\label{fig:deslocamento_tempo}
+\end{figure*}
 
-\begin{figure}[t]
+No cenário \texttt{litologia\_plana} (faixas transversais em $X$), o contraste litológico elevou a sinuosidade em $+14{,}49\%$ aos $500$ passos (aceleração nas zonas $E=1{,}75$) e reduziu o deslocamento lateral máximo em $-20{,}18\%$ aos $750$ passos (contenção nas zonas $E=0{,}25$ e antecipação de \textit{cutoffs}), com tempo menor que a \textit{baseline}. Em \texttt{terreno}, a contenção pela faixa resistente reduziu sistematicamente a sinuosidade em $-11{,}61\%$ ($750$), $-13{,}83\%$ ($1000$) e $-19{,}20\%$ ($1500$ passos) e o deslocamento lateral em até $-20{,}58\%$, conforme ilustrado na Figura~\ref{fig:deslocamento_tempo}(b). Em \texttt{rio\_real}, o tempo mediano cresce quase linearmente com o número de passos e mantém \texttt{modificado\_neutro} praticamente sobreposto à \textit{baseline} (Figura~\ref{fig:deslocamento_tempo}(a)), enquanto o contraste entre os aluviões \texttt{N4a} ($E=1{,}75$) e o embasamento cristalino provocou $+8{,}65\%$ no deslocamento lateral aos $500$ passos e oscilações de sinuosidade de $-6{,}70\%$ ($750$) a $+6{,}94\%$ ($1500$ passos). As Figuras~\ref{fig:comparacao} e~\ref{fig:avulsion_check} ilustram as saídas visuais do simulador principal, incluindo \texttt{meander\_lithology.ppm} e os operadores de avulsão.
+
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.31\columnwidth}
     \centering
@@ -487,7 +566,7 @@ No cenário \texttt{litologia\_plana} (faixas transversais em $X$), o contraste 
 \label{fig:comparacao}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.48\columnwidth}
     \centering
