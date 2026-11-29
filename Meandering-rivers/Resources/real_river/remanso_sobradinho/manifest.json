@@ -5,13 +5,17 @@
   "pixels": 256,
   "river_name": "Rio São Francisco",
   "centerline_selection": "maior geometria contínua com nome do rio",
+  "centerline_fraction": [
+    0.35,
+    0.55
+  ],
   "terrain_source": "intermediate/hyd_sa_dem_15s.tif",
   "centerline_source": "intermediate/Remanso_Sobradinho/Hidrografia/remanso_sobradinho_drenagem_unifilar_l.shp",
   "geology_source": "intermediate/Remanso_Sobradinho/Litologia/remanso_sobradinho_lito.shp",
   "geology_field": "COD_UNI_ES",
   "dem_range": [
-    355.23785400390625,
-    537.043212890625
+    362.1282653808594,
+    477.62353515625
   ],
   "lithology_range": [
     0.25,
