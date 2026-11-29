@@ -1,0 +1,33 @@
+{
+  "name": "rio_sao_francisco_juazeiro_petrolina",
+  "region": "Rio São Francisco — trecho Juazeiro (BA) / Petrolina (PE)",
+  "prepared_at": "2026-11-28",
+  "target_srs": "EPSG:31984",
+  "bbox_utm": [315871, 8940472, 355871, 8980472],
+  "bbox_wgs84": [-40.65, -9.55, -40.35, -9.25],
+  "pixel_size": 100,
+  "raster_dimensions": [400, 400],
+  "domain_size": 20000,
+  "terrain_source": "ESA Copernicus DEM GLO-30 (30 m COG, tile S10_00_W041_00, AWS Open Data)",
+  "centerline_source": "IBGE BC250 2019 — CCAR:BC250_2019_Trecho_Drenagem_L (WFS oficial, 217 vértices do eixo principal do Rio São Francisco)",
+  "geology_source": "IBGE Geologia 1:250.000 Folha SC24 — CREN:GeologiaSC24 (WFS oficial, 47 polígonos)",
+  "geology_field": "E",
+  "dem_range": [354, 647],
+  "geology_range": [0.0, 1.0],
+  "lithology_encoding": "PNG 0..255 maps linearly to E 0.25..1.75",
+  "geology_unit_to_E_proxy_rules": {
+    "N4a (Aluviões Holocênicos)": 1.0,
+    "N4c (Coluviões Holocênicos)": 0.9,
+    "Q1e (Depósitos eólicos)": 0.9,
+    "NQdl (Cobertura Detrito-Laterítica)": 0.55,
+    "Q1ct (Formação Caatinga)": 0.45,
+    "NPcma (Formação Mandacaru)": 0.35,
+    "NPcb (Formação Barra Bonita)": 0.3,
+    "A4s (Greenstone Belt Rio Salitre)": 0.15,
+    "A23gs (Complexo Sobradinho-Remanso)": 0.1,
+    "A3st (Complexo Serrote da Batateira)": 0.1,
+    "A2mo (Complexo Mairi - ortognaisse migmatítico)": 0.1,
+    "PP3(G)4c / PP2(G)mr / PP3(L)p / A4(G)ml (Granitoides e suítes intrusivas)": 0.05
+  },
+  "notes": "Os valores de E são uma proxy qualitativa inicial baseada no grau de consolidação litológica (sedimentos holocênicos inconsolidados = maior mobilidade; embasamento cristalino/granitoides = menor mobilidade)."
+}

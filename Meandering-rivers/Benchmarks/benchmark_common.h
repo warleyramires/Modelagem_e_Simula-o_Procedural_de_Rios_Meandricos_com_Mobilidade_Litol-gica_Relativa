@@ -64,11 +64,12 @@ inline ScalarField2D LoadRealPng(const std::string& filename,
 	}
 
 	ScalarField2D field(width, height, Box2D(Vector2(0.0), 20000.0), 0.0);
-	for (int i = 0; i < width; i++)
-		for (int j = 0; j < height; j++)
+	for (int row = 0; row < height; row++)
+		for (int col = 0; col < width; col++)
 		{
-			const double normalized = double(data[j * width + i]) / 255.0;
-			field.Set(i, j, minimum + normalized * (maximum - minimum));
+			const int pngRow = (height - 1) - row;
+			const double normalized = double(data[pngRow * width + col]) / 255.0;
+			field.Set(row, col, minimum + normalized * (maximum - minimum));
 		}
 	stbi_image_free(data);
 	return field;
