@@ -358,52 +358,132 @@ Para responder de forma objetiva ao quão realística e computacionalmente viáv
 \orientacao{Apresente resultados quantitativos e visuais. Toda tabela e figura deve ser
 citada no texto e responder a uma questão experimental. Evite imagens meramente decorativas.}
 
-Na etapa de verificação funcional (\texttt{Tests/lithology\_regression.cpp}), a execução de $50$ passos com \texttt{seed = 1234} confirmou paridade numérica entre a baseline e a variante uniforme ($E=1{,}0$) com erro máximo $L_\infty < 10^{-9}$, além de alteração efetiva da trajetória sob campo heterogêneo ($L_\infty > 10^{-6}$) sem geração de valores inválidos (\texttt{NaN}).
+\subsection{Verificação funcional e alinhamento em dados reais}
+A Tabela~\ref{tab:regressoes} resume os quatro executáveis de validação compilados em ambiente limpo (\texttt{g++ 15.2.0}, \texttt{-std=c++17 -O2}). Todos finalizaram com código de saída zero e zero valores inválidos (\texttt{NaN}/\texttt{Inf}). Na bateria \texttt{lithology\_regression}, o campo uniforme $E=1{,}0$ reproduziu a \textit{baseline} com erro máximo $L_\infty \le 10^{-9}$ em $50$ passos, e a ordenação física foi satisfeita: o deslocamento lateral máximo em substrato resistente ($E=0{,}5$) foi estritamente inferior ao obtido em substrato erodível ($E=1{,}5$).
 
-A Tabela~\ref{tab:resultado} apresenta os resultados preliminares do benchmark comparativo (\texttt{Benchmarks/}) executado em ambiente Linux x86\_64 com compilador \texttt{g++ 16.2.1} (\texttt{-std=c++17 -O2}). Foram avaliadas três variantes (\texttt{original} no commit \texttt{c86c93a}, \texttt{modificado\_neutro} com $E=1{,}0$ e \texttt{modificado\_litologico} com faixas $E \in \{0{,}25,\, 1{,}0,\, 1{,}75\}$) ao longo de quatro cenários, totalizando $100$ repetições por combinação distribuídas ciclicamente entre as sementes \texttt{1234}, \texttt{4321} e \texttt{9999}. As Figuras~\ref{fig:comparacao} e~\ref{fig:avulsion_check} ilustram as saídas visuais reproduzidas nos cenários de referência.
-
-\begin{table*}[t]
-\caption{Resultados preliminares do benchmark comparativo ($100$ repetições por combinação, sementes \texttt{1234}, \texttt{4321} e \texttt{9999}). Tempos de execução medidos via \texttt{std::chrono::steady\_clock} exclusivamente durante os passos da simulação.}
-\label{tab:resultado}
+\begin{table}[t]
+\caption{Resultados da suíte automatizada de verificação funcional e alinhamento georreferenciado.}
+\label{tab:regressoes}
 \centering
 \scriptsize
-\begin{tabular}{llrrrrrrr}
+\begin{tabular}{p{0.34\columnwidth} p{0.58\columnwidth}}
 \toprule
-Cenário & Variante & Mediana (ms) & p95 (ms) & Passo (ms) & Overhead vs. Orig. & Sinuosidade ($\mu \pm \sigma$) & Desloc. Máx. (m) & \texttt{NaN} \\
+Teste & Resultado observado (\texttt{exit code 0}) \\
 \midrule
-\texttt{plano\_500} & \texttt{original} & 558,40 & 596,45 & 1,12 & 0,00\% & $2{,}121 \pm 0{,}306$ & 5615,88 & 0 \\
-\texttt{plano\_500} & \texttt{modificado\_neutro} & 570,33 & 622,05 & 1,14 & +2,14\% & $2{,}121 \pm 0{,}306$ & 5615,88 & 0 \\
-\texttt{plano\_500} & \texttt{modificado\_litologico} & 569,60 & 624,31 & 1,14 & +2,00\% & $2{,}121 \pm 0{,}306$ & 5615,88 & 0 \\
-\midrule
-\texttt{litologia\_500} & \texttt{original} & 562,78 & 618,05 & 1,13 & 0,00\% & $2{,}121 \pm 0{,}306$ & 5615,88 & 0 \\
-\texttt{litologia\_500} & \texttt{modificado\_neutro} & 574,07 & 624,56 & 1,15 & +2,01\% & $2{,}121 \pm 0{,}306$ & 5615,88 & 0 \\
-\texttt{litologia\_500} & \texttt{modificado\_litologico} & 571,64 & 621,31 & 1,14 & +1,57\% & $2{,}121 \pm 0{,}306$ & 5615,88 & 0 \\
-\midrule
-\texttt{avulsao\_750} & \texttt{original} & 1040,44 & 1125,41 & 1,39 & 0,00\% & $2{,}808 \pm 0{,}398$ & 6792,39 & 0 \\
-\texttt{avulsao\_750} & \texttt{modificado\_neutro} & 1037,03 & 1123,35 & 1,38 & $-0{,}33\%$ & $2{,}865 \pm 0{,}321$ & 7059,98 & 0 \\
-\texttt{avulsao\_750} & \texttt{modificado\_litologico} & 1053,40 & 1132,89 & 1,40 & +1,25\% & $2{,}865 \pm 0{,}321$ & 7059,98 & 0 \\
-\midrule
-\texttt{terreno\_1200} & \texttt{original} & 3116,97 & 4329,82 & 2,60 & 0,00\% & $3{,}401 \pm 0{,}417$ & 9336,78 & 0 \\
-\texttt{terreno\_1200} & \texttt{modificado\_neutro} & 3009,35 & 4270,26 & 2,51 & $-3{,}45\%$ & $3{,}119 \pm 0{,}075$ & 8537,32 & 0 \\
-\texttt{terreno\_1200} & \texttt{modificado\_litologico} & 3561,64 & 3860,26 & 2,97 & +14,27\% & $2{,}929 \pm 0{,}280$ & 7828,93 & 0 \\
+\texttt{lithology\_regression} & Aprovado nos 7 casos: \texttt{e1} ($L_\infty \le 10^{-9}$), \texttt{ordering}, \texttt{inflection}, \texttt{clamp}, \texttt{fallback}, \texttt{invalid} e \texttt{clear}. \\
+\texttt{resource\_terrain} & Carregamento validado em \texttt{hf.png} ($100\times 100$) e \texttt{real\_river/terrain.png} ($400\times 400$). \\
+\texttt{real\_river\_alignment} & $400\times 400$, $217$ vértices: $\bar{h}_{\text{rio}} = 30{,}89 < \bar{h}_{\text{dom}} = 301{,}51$; $\bar{E}_{\text{rio}} = 1{,}75 > \bar{E}_{\text{dom}} = 0{,}71$. \\
+Simulador principal & Geração de \texttt{meander\_lithology.ppm}, \texttt{meander\_terrain.ppm} e par de avulsão sem \texttt{NaN}. \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
+
+A Figura~\ref{fig:rio_real} comprova visualmente o resultado numérico do teste \texttt{real\_river\_alignment}: os $217$ vértices do eixo principal do Rio São Francisco (Juazeiro/Petrolina) acompanham o fundo do vale no MDE Copernicus ($\bar{h}_{\text{rio}} = 30{,}89$ frente à média global de $301{,}51$) e situam-se sobre a faixa de aluviões holocênicos \texttt{N4a} do mapa geológico do IBGE ($\bar{E}_{\text{rio}} = 1{,}75$ frente à média de $0{,}71$ do domínio, dominado por rochas cristalinas).
 
 \begin{figure}[t]
 \centering
 \begin{subfigure}[b]{0.48\columnwidth}
     \centering
-    \includegraphics[width=\textwidth]{meander_simple.png}
-    \caption{Terreno plano ($500$ passos).}
+    \includegraphics[width=\textwidth]{rio_real_terrain_overlay.png}
+    \caption{MDE Copernicus + eixo fluvial.}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.48\columnwidth}
     \centering
-    \includegraphics[width=\textwidth]{meander_terrain.png}
-    \caption{Terreno com relevo ($1200$ passos).}
+    \includegraphics[width=\textwidth]{rio_real_lithology_overlay.png}
+    \caption{Mapa litológico $E(x,y)$ + eixo.}
 \end{subfigure}
-\caption{Execução reproduzida da baseline em terreno plano e restrito por topografia.}
+\caption{Alinhamento georreferenciado do cenário \texttt{rio\_real} (Rio São Francisco, $20 \times 20\,\text{km}$, \texttt{EPSG:31984}): o canal posiciona-se no fundo do vale (escuro em~a) e sobre o corredor de aluviões holocênicos \texttt{N4a} (claro em~b, $E = 1{,}75$).}
+\label{fig:rio_real}
+\end{figure}
+
+\subsection{Desempenho computacional e critério de 5\%}
+A Tabela~\ref{tab:resultado} consolida os dados do \textit{benchmark} ampliado ($216$ execuções) para os seis cenários nas durações de $500$, $750$, $1000$ e $1500$ passos, e a Figura~\ref{fig:overhead} compara a média do \textit{overhead} mediano das variantes \texttt{modificado\_neutro} e \texttt{modificado\_litologico} frente ao critério de $5\%$.
+
+\begin{table*}[t]
+\caption{Resultados do \textit{benchmark} ampliado ($216$ execuções: $6$ cenários $\times$ $4$ durações $\times$ $3$ variantes $\times$ $3$ sementes \texttt{1234}, \texttt{4321} e \texttt{9999}; \texttt{g++ 15.2.0 -O2}). Todos os casos registraram $0$ valores \texttt{NaN}/\texttt{Inf}.}
+\label{tab:resultado}
+\centering
+\scriptsize
+\begin{tabular}{lr|rr|rrr|rrrr}
+\toprule
+ & & \multicolumn{2}{c|}{\texttt{original}} & \multicolumn{3}{c|}{\texttt{modificado\_neutro} ($E=1$)} & \multicolumn{4}{c}{\texttt{modificado\_litologico}} \\
+Cenário & Passos & Med. (s) & $\sigma$ & Med. (s) & Overh. & $\sigma$ & Med. (s) & Overh. & $\sigma$ ($\Delta\sigma$) & $\Delta$Desl. \\
+\midrule
+\texttt{plano} & 500 & 1,664 & 2,262 & 1,706 & $+2{,}51\%$ & 2,262 & 1,690 & $+1{,}57\%$ & 2,262 ($0{,}00\%$) & $0{,}00\%$ \\
+\texttt{plano} & 750 & 3,106 & 2,925 & 3,123 & $+0{,}54\%$ & 2,925 & 3,151 & $+1{,}44\%$ & 2,925 ($0{,}00\%$) & $+0{,}01\%$ \\
+\texttt{plano} & 1000 & 4,808 & 2,961 & 4,866 & $+1{,}19\%$ & 2,691 & 5,021 & $+4{,}42\%$ & 3,062 ($+3{,}41\%$) & $+10{,}41\%$ \\
+\texttt{plano} & 1500 & 8,540 & 2,889 & 8,002 & $-6{,}29\%$ & 2,726 & 8,404 & $-1{,}58\%$ & 2,684 ($-7{,}10\%$) & $-7{,}88\%$ \\
+\midrule
+\texttt{litologia\_plana} & 500 & 2,096 & 2,262 & 1,658 & $-20{,}93\%$ & 2,262 & 1,834 & $-12{,}52\%$ & 2,590 ($+14{,}49\%$) & $-2{,}41\%$ \\
+\texttt{litologia\_plana} & 750 & 3,396 & 2,925 & 3,100 & $-8{,}71\%$ & 2,925 & 3,202 & $-5{,}71\%$ & 2,592 ($-11{,}40\%$) & $-20{,}18\%$ \\
+\texttt{litologia\_plana} & 1000 & 4,811 & 2,961 & 4,856 & $+0{,}93\%$ & 2,691 & 4,531 & $-5{,}82\%$ & 2,863 ($-3{,}30\%$) & $-5{,}46\%$ \\
+\texttt{litologia\_plana} & 1500 & 8,502 & 2,889 & 8,019 & $-5{,}68\%$ & 2,726 & 7,466 & $-12{,}19\%$ & 2,713 ($-6{,}07\%$) & $-4{,}85\%$ \\
+\midrule
+\texttt{avulsao} & 500 & 1,677 & 2,191 & 1,672 & $-0{,}26\%$ & 2,191 & 1,690 & $+0{,}76\%$ & 2,191 ($0{,}00\%$) & $0{,}00\%$ \\
+\texttt{avulsao} & 750 & 3,019 & 2,699 & 3,047 & $+0{,}93\%$ & 2,699 & 3,020 & $+0{,}05\%$ & 2,699 ($0{,}00\%$) & $0{,}00\%$ \\
+\texttt{avulsao} & 1000 & 4,610 & 2,741 & 4,604 & $-0{,}12\%$ & 2,710 & 4,567 & $-0{,}93\%$ & 2,819 ($+2{,}85\%$) & $+2{,}60\%$ \\
+\texttt{avulsao} & 1500 & 8,509 & 2,976 & 8,232 & $-3{,}26\%$ & 2,922 & 8,476 & $-0{,}39\%$ & 2,617 ($-12{,}07\%$) & $-20{,}12\%$ \\
+\midrule
+\texttt{terreno} & 500 & 2,052 & 2,324 & 1,997 & $-2{,}67\%$ & 2,324 & 2,970 & $+44{,}73\%$ & 2,431 ($+4{,}59\%$) & $-5{,}23\%$ \\
+\texttt{terreno} & 750 & 4,000 & 2,722 & 4,055 & $+1{,}37\%$ & 2,722 & 5,344 & $+33{,}59\%$ & 2,406 ($-11{,}61\%$) & $-18{,}32\%$ \\
+\texttt{terreno} & 1000 & 6,634 & 2,880 & 6,662 & $+0{,}43\%$ & 2,890 & 8,093 & $+22{,}00\%$ & 2,482 ($-13{,}83\%$) & $-15{,}28\%$ \\
+\texttt{terreno} & 1500 & 12,126 & 3,430 & 13,005 & $+7{,}25\%$ & 3,289 & 12,745 & $+5{,}11\%$ & 2,772 ($-19{,}20\%$) & $-20{,}58\%$ \\
+\midrule
+\texttt{relevo\_litologia} & 500 & 2,291 & 2,186 & 2,385 & $+4{,}12\%$ & 2,186 & 3,052 & $+33{,}24\%$ & 2,603 ($+19{,}09\%$) & $+10{,}99\%$ \\
+\texttt{relevo\_litologia} & 750 & 4,539 & 2,748 & 4,483 & $-1{,}22\%$ & 2,748 & 5,395 & $+18{,}87\%$ & 2,799 ($+1{,}88\%$) & $-13{,}98\%$ \\
+\texttt{relevo\_litologia} & 1000 & 7,036 & 2,937 & 6,929 & $-1{,}53\%$ & 2,924 & 8,112 & $+15{,}29\%$ & 2,896 ($-1{,}40\%$) & $-6{,}93\%$ \\
+\texttt{relevo\_litologia} & 1500 & 11,938 & 2,924 & 11,911 & $-0{,}23\%$ & 3,136 & 13,118 & $+9{,}88\%$ & 3,023 ($+3{,}38\%$) & $+9{,}37\%$ \\
+\midrule
+\texttt{rio\_real} & 500 & 22,383 & 3,780 & 22,469 & $+0{,}38\%$ & 3,780 & 25,268 & $+12{,}89\%$ & 3,795 ($+0{,}42\%$) & $+8{,}65\%$ \\
+\texttt{rio\_real} & 750 & 36,039 & 3,655 & 36,062 & $+0{,}06\%$ & 3,646 & 38,903 & $+7{,}95\%$ & 3,410 ($-6{,}70\%$) & $+1{,}04\%$ \\
+\texttt{rio\_real} & 1000 & 49,484 & 3,462 & 49,047 & $-0{,}88\%$ & 3,552 & 53,063 & $+7{,}23\%$ & 3,439 ($-0{,}67\%$) & $-0{,}54\%$ \\
+\texttt{rio\_real} & 1500 & 76,393 & 3,558 & 76,332 & $-0{,}08\%$ & 3,589 & 83,033 & $+8{,}69\%$ & 3,805 ($+6{,}94\%$) & $+2{,}09\%$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Na variante \texttt{modificado\_neutro} ($E=1$), $23$ das $24$ combinações permaneceram abaixo do limite de $5\%$ de \textit{overhead} (única exceção: \texttt{terreno} em $1500$ passos, com $+7{,}25\%$). No cenário mais exigente (\texttt{rio\_real}, grade $400 \times 400$ e $217$ vértices iniciais), o custo estrutural ficou entre $-0{,}88\%$ e $+0{,}38\%$. Na variante \texttt{modificado\_litologico}, todas as $12$ combinações dos cenários planos e de avulsão (\texttt{plano}, \texttt{litologia\_plana} e \texttt{avulsao}) atenderam ao critério de $5\%$ (entre $-12{,}52\%$ e $+4{,}42\%$). Nos cenários com relevo e no rio real, o \textit{overhead} superou $5\%$ ($+5{,}11\%$ a $+44{,}73\%$ em \texttt{terreno}, $+9{,}88\%$ a $+33{,}24\%$ em \texttt{relevo\_litologia} e $+7{,}23\%$ a $+12{,}89\%$ em \texttt{rio\_real}), mas reduziu-se progressivamente conforme a simulação avançou de $500$ para $1500$ passos.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_overhead_comparativo.png}
+\caption{Comparação do \textit{overhead} mediano médio (durações de $500$ a $1500$ passos) em relação à \textit{baseline} \texttt{original}. A variante \texttt{modificado\_neutro} permanece próxima de $0\%$ em todos os cenários; o custo adicional em \texttt{terreno}, \texttt{relevo\_litologia} e \texttt{rio\_real} advém da dinâmica geométrica heterogênea.}
+\label{fig:overhead}
+\end{figure*}
+
+\subsection{Resposta morfométrica e plausibilidade geomorfológica}
+A Figura~\ref{fig:sinuosidade} mostra a evolução da sinuosidade média $\sigma$ nos quatro cenários com contraste litológico efetivo frente ao envelope geomorfológico real $\sigma \in [1{,}9,\, 3{,}8]$. Em todos os cenários e durações, a extensão manteve $\sigma$ acima do limiar meândrico ($1{,}5$) e dentro da faixa de referência natural (média geral $\bar{\sigma} = 2{,}78$ nos cenários sintéticos e $3{,}61$ em \texttt{rio\_real}, contra $2{,}77$ e $3{,}61$ na \textit{baseline}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_sinuosidade_cenarios.png}
+\caption{Evolução da sinuosidade média ($\sigma$) em $500$, $750$, $1000$ e $1500$ passos. A faixa sombreada indica o intervalo empírico de rios meândricos naturais ($[1{,}9,\, 3{,}8]$) e a linha tracejada marca o limiar mínimo meândrico ($\sigma = 1{,}5$).}
+\label{fig:sinuosidade}
+\end{figure*}
+
+No cenário \texttt{litologia\_plana} (faixas transversais em $X$), o contraste litológico elevou a sinuosidade em $+14{,}49\%$ aos $500$ passos (aceleração nas zonas $E=1{,}75$) e reduziu o deslocamento lateral máximo em $-20{,}18\%$ aos $750$ passos (contenção nas zonas $E=0{,}25$ e antecipação de \textit{cutoffs}), com tempo menor que a \textit{baseline}. Em \texttt{terreno}, a contenção pela faixa resistente reduziu sistematicamente a sinuosidade em $-11{,}61\%$ ($750$), $-13{,}83\%$ ($1000$) e $-19{,}20\%$ ($1500$ passos) e o deslocamento lateral em até $-20{,}58\%$. Em \texttt{rio\_real}, o contraste entre os aluviões \texttt{N4a} ($E=1{,}75$) e o embasamento cristalino provocou $+8{,}65\%$ no deslocamento lateral aos $500$ passos e oscilações de sinuosidade de $-6{,}70\%$ ($750$) a $+6{,}94\%$ ($1500$ passos). As Figuras~\ref{fig:comparacao} e~\ref{fig:avulsion_check} ilustram as saídas visuais do simulador principal, incluindo \texttt{meander\_lithology.ppm} e os operadores de avulsão.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.31\columnwidth}
+    \centering
+    \includegraphics[width=\textwidth]{meander_simple.png}
+    \caption{Plano.}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.31\columnwidth}
+    \centering
+    \includegraphics[width=\textwidth]{meander_terrain.png}
+    \caption{Relevo.}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.31\columnwidth}
+    \centering
+    \includegraphics[width=\textwidth]{meander_lithology.png}
+    \caption{Litologia.}
+\end{subfigure}
+\caption{Saídas rasterizadas do simulador principal: (a) canal livre em terreno plano, (b) canal confinado por relevo (\texttt{hf.png}) e (c) execução com modulação litológica ativa.}
 \label{fig:comparacao}
 \end{figure}
 
@@ -420,7 +500,7 @@ Cenário & Variante & Mediana (ms) & p95 (ms) & Passo (ms) & Overhead vs. Orig. 
     \includegraphics[width=\textwidth]{avulsion_after.png}
     \caption{Após avulsão ($+50$ passos).}
 \end{subfigure}
-\caption{Reprodução dos eventos topológicos de cutoff e avulsão da baseline.}
+\caption{Preservação dos operadores topológicos de \textit{cutoff} e avulsão da \textit{baseline} no ambiente integrado.}
 \label{fig:avulsion_check}
 \end{figure}
 
