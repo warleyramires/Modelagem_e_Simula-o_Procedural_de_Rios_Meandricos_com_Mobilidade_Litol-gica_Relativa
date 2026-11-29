@@ -4,7 +4,9 @@
   journal   = {ACM Transactions on Graphics (TOG)},
   volume    = {42},
   number    = {6},
-  pages     = {239:1--239:14},
+  eid       = {239},
+  pagetotal = {14},
+  note      = {14 páginas},
   year      = {2023},
   publisher = {ACM},
   doi       = {10.1145/3618350}
@@ -29,23 +31,6 @@
   pages     = {1659--1667},
   year      = {1984},
   publisher = {Wiley Online Library}
-}
-
-@article{schott2024terrain,
-  author    = {Schott, Hugo and Galin, Eric and Gu{\'e}rin, Eric and Peytavie, Adrien and Paris, Axel},
-  title     = {Terrain Amplification using Multi-Scale Erosion},
-  journal   = {ACM Transactions on Graphics (TOG)},
-  volume    = {43},
-  number    = {4},
-  year      = {2024},
-  publisher = {ACM}
-}
-
-@article{perche2025vector,
-  author    = {Perche, Simon and Gu{\'e}rin, Eric and Galin, Eric and Peytavie, Adrien},
-  title     = {Vector-Based Terrain Modelling},
-  journal   = {Computer Graphics Forum},
-  year      = {2025}
 }
 
 @article{kelley1988terrain,
@@ -139,9 +124,12 @@
 @incollection{lopez2009process,
   author    = {Lopez, Simon and Cojan, Isabelle and Rivoirard, Jacques and Galli, Alain},
   title     = {Process-Based Stochastic Modelling: Meandering Channelized Reservoirs},
-  booktitle = {Analog and Numerical Modelling of Sedimentary Systems: From Understanding to Prediction},
+  booktitle = {Analogue and Numerical Modelling of Sedimentary Systems: From Understanding to Prediction},
+  editor    = {de Boer, Poppe and Postma, George and van der Zwan, Kees and Burgess, Peter and Kukla, Peter},
+  publisher = {Wiley-Blackwell},
   pages     = {139--144},
-  year      = {2009}
+  year      = {2009},
+  doi       = {10.1002/9781444303131.ch5}
 }
 
 @article{leopold1960river,
@@ -171,4 +159,78 @@
   volume    = {22},
   pages     = {169--199},
   year      = {1994}
+}
+
+@article{motta2012,
+  author = {Motta, D. and Abad, J. D. and Langendoen, E. J. and Garc{\'i}a, M. H.},
+  title = {The effects of floodplain soil heterogeneity on meander planform shape},
+  journal = {Water Resources Research},
+  year = {2012},
+  volume = {48},
+  number = {9},
+  eid = {W09518},
+  doi = {10.1029/2011WR011601}
+}
+
+@article{konsoer2016,
+  author = {Konsoer, Kory M. and Rhoads, Bruce L. and Langendoen, Eddy J. and Best, James L. and Ursic, Mick E. and Abad, Jorge D. and Garcia, Marcelo H.},
+  title = {Spatial variability in bank resistance to erosion on a large meandering, mixed bedrock-alluvial river},
+  journal = {Geomorphology},
+  year = {2016},
+  volume = {252},
+  pages = {80--97},
+  doi = {10.1016/j.geomorph.2015.08.002}
+}
+
+@online{pariscode,
+  author = {Paris, Axel},
+  title = {Meandering-rivers},
+  year = {2023},
+  note = {Reimplementação pública em C++. Commit de origem f5a8ef3},
+  url = {https://github.com/aparis69/Meandering-rivers}
+}
+
+@online{projectcode,
+  author = {Ribeiro, Alberto Henrique Mauricio and Oliveira, Pedro Henrique Braga Dos Reis and Gon{\c c}alves, Warley Ramires},
+  title = {Modelagem e Simulação Procedural de Rios Meândricos com Mobilidade Litológica Relativa},
+  year = {2026},
+  note = {Repositório da equipe. Referência c86c93a e arquivo da série ampliada ee13221},
+  url = {https://github.com/warleyramires/Modelagem_e_Simula-o_Procedural_de_Rios_Meandricos_com_Mobilidade_Litol-gica_Relativa}
+}
+
+@online{copdem,
+  author = {{Copernicus Programme}},
+  title = {Copernicus Digital Elevation Model, {GLO-30} Public},
+  year = {2021},
+  note = {COG S10\_00\_W041\_00, via AWS Open Data. Recorte preparado em 28 nov. 2026},
+  url = {https://registry.opendata.aws/copernicus-dem/}
+}
+
+@online{ibgebc,
+  author = {{IBGE}},
+  title = {Base Cartográfica Contínua do Brasil, escala 1:250.000},
+  year = {2019},
+  note = {Edição 2019, camada WFS CCAR:BC250\_2019\_Trecho\_Drenagem\_L. Recorte preparado em 28 nov. 2026},
+  url = {https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasi.html}
+}
+
+@online{ibgesc24,
+  author = {{IBGE}},
+  title = {Geologia 1:250.000, folha {SC24}},
+  note = {Camada WFS CREN:GeologiaSC24. Recorte preparado em 28 nov. 2026},
+  url = {https://www.ibge.gov.br/geociencias/informacoes-ambientais/geologia/15822-}
+}
+
+@online{geosgb,
+  author = {{Serviço Geológico do Brasil}},
+  title = {Mapa geológico integrado do Projeto {ARIM} Remanso-Sobradinho},
+  note = {Dados vetoriais de litologia e hidrografia. Pacote da equipe em Resources/real\_river/remanso\_sobradinho},
+  url = {https://rigeo.sgb.gov.br/handle/doc/18814}
+}
+
+@online{hydrosheds,
+  author = {{HydroSHEDS}},
+  title = {{HydroSHEDS Core Products}, {DEM} de 15 segundos de arco},
+  note = {América do Sul, produto hyd\_sa\_dem\_15s},
+  url = {https://www.hydrosheds.org/hydrosheds-core-downloads}
 }

@@ -1,0 +1,126 @@
+\subsection{Resposta local e separação entre curvas}
+
+No ensaio local, o deslocamento normal do vértice foi de 2,964 m sem campo e também com leitura no eixo, onde \(E=1\). Com leitura na margem, caiu para 1,482 m quando \(E=0{,}5\) e subiu para 4,446 m quando \(E=1{,}5\). Os fatores medidos, 0,5 e 1,5, coincidem com a Eq.~\eqref{eq:gain}. Esse resultado sustenta H1 nas condições do controle.
+
+\begin{table*}[!tp]
+\centering\small
+\caption{Traçados sintéticos pareados em \texttt{litologia\_plana} aos 750 passos. \(D_{95}\) é o percentil 95 da distância simétrica entre linhas centrais. A contagem de cortes é cumulativa no laço instrumentado.}
+\label{tab:geometry}
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+Semente & Amostragem & \(D_{95}\) à inicial (km) & \(D_{95}\) à desativada (km) & \(\sigma\) & \(\lambda/w\) & Cortes\\
+\midrule
+1234 & Desativada & 1,770 & 0,000 & 2,868 & 9,71 & 114\\
+     & Eixo       & 2,254 & 1,135 & 2,789 & 9,87 & 158\\
+     & Margem     & 2,757 & 1,054 & 2,883 & 10,52 & 156\\
+\addlinespace
+4321 & Desativada & 2,170 & 0,000 & 2,793 & 10,03 & 103\\
+     & Eixo       & 1,110 & 1,507 & 2,384 & 9,89 & 160\\
+     & Margem     & 2,254 & 2,250 & 2,871 & 9,99 & 149\\
+\addlinespace
+9999 & Desativada & 1,980 & 0,000 & 2,924 & 10,38 & 106\\
+     & Eixo       & 2,384 & 2,754 & 2,624 & 9,62 & 146\\
+     & Margem     & 2,125 & 1,293 & 2,677 & 9,58 & 152\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.96\textwidth]{pareadas.pdf}
+\caption{Linhas centrais em terreno plano com faixas transversais, semente 1234, aos 750 passos. Em (d), as duas consultas são sobrepostas. A linha tracejada é a geometria inicial comum. As áreas bege, branca e azul correspondem a \(E=0{,}25\), 1 e 1,75.}
+\label{fig:paired}
+\end{figure*}
+
+Nas trajetórias de 750 passos, os traçados finais das consultas no eixo e na margem se separam por \(D_{95}\) de 1,029 a 2,910 km nas três sementes. A diferença entre a variante de margem e o canal de referência com campo desativado varia entre 1,054 e 2,250 km. A margem aumenta \(D_{95}\) em relação ao eixo nas sementes 1234 e 4321 quando a referência é a curva inicial, e reduz essa distância na semente 9999 (Tabela~\ref{tab:geometry}). Essa variação é compatível com um sistema em que a trajetória e a ocorrência de cortes realimentam a migração. A Fig.~\ref{fig:paired} mostra três saídas sob a mesma escala e a Fig.~\ref{fig:events} localiza mudanças topológicas com a extensão ativa. O laço também pode cortar aproximações produzidas na reamostragem do traçado inicial. Na semente 1234, houve um par a 9,29 m no primeiro passo de \texttt{litologia\_plana}, sob limiar de 50 m.
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.96\textwidth]{eventos.pdf}
+\caption{Eventos com campo litológico ativo, semente 1234. Em (a), o par de vértices indica o arco removido em \texttt{litologia\_plana}. Em (b), mostra-se a maior alteração imediata de traçado entre as 12 configurações litológicas do cenário \texttt{avulsao}. Cada painel amplia a região afetada.}
+\label{fig:events}
+\end{figure*}
+
+\begin{tabelainline}
+\caption{Mediana de \(D_{95}\) em metros entre a variante de margem heterogênea e a referência pareada, na coleta geométrica. Cada célula reúne três sementes. A coleta usa \(w=5\) m no São Francisco e \(w=50\) m nos sintéticos.}
+\label{tab:fullgeometry}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Cenário & 500 & 750 & 1.000 & 1.500\\
+\midrule
+Plano            & 0,0 & 0,5     & 394,6   & 988,7\\
+Litologia plana  & 871,5 & 1.292,6 & 1.846,5 & 1.786,6\\
+Avulsão          & 0,0 & 0,5     & 394,6   & 1.043,2\\
+Terreno senoidal & 605,3 & 1.468,4 & 1.667,8 & 1.706,4\\
+Relevo composto  & 1.047,5 & 1.980,4 & 2.464,5 & 2.548,7\\
+São Francisco    & 291,0 & 366,3 & 430,0 & 576,6\\
+\bottomrule
+\end{tabular}
+\end{tabelainline}
+
+Na coleta geométrica, o crescimento de \(D_{95}\) depende do cenário e da duração (Tabela~\ref{tab:fullgeometry}). Em \texttt{plano}, a mediana é inferior a 1 m aos 750 passos, enquanto no relevo composto supera 1.900 m. Em \texttt{rio\_real}, as medianas variam de 291 a 577 m. Essas distâncias medem o efeito da configuração sobre a linha simulada. Calcular o erro de previsão exigiria uma linha observada de outra data. Nas 12 configurações litológicas de avulsão, seis apresentaram mudança imediata de traçado após as duas chamadas. A ausência de alteração nas outras seis é compatível com chamadas que não produzem um novo caminho.
+
+Nos 215 pontos internos do eixo cartográfico inicial de Juazeiro/Petrolina, a amostra no eixo e a amostra na margem produziram \(g=2\) para as larguras de 5, 50 e 100 m. A média da grade foi 0,708536. Como a saturação começa em \(E \simeq 1{,}42\), esse traçado não distingue as duas regras por ganho no estado inicial. O caso sintético controlado fornece essa distinção.
+
+\input{diagnostico_larguras.tex}
+
+\subsection{Controle uniforme e tempos por fase}
+
+\begin{tabelainline}
+\caption{Primeiras diferenças no controle neutro em \texttt{plano}. O desvio é o maior no primeiro passo com diferença observada. “Par de corte” e “N final” indicam o primeiro passo em que a seleção do par ou a contagem de vértices diferiu.}
+\label{tab:neutral}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Semente & Passo & Desvio (m) & Par de corte & \(N\) final\\
+\midrule
+1234 & 10 & \(1{,}39\times10^{-17}\) & \textendash & 932\\
+4321 & 4  & \(8{,}88\times10^{-16}\) & 624 & 624\\
+9999 & 10 & \(2{,}78\times10^{-17}\) & 785 & 764\\
+\bottomrule
+\end{tabular}
+\end{tabelainline}
+
+O original e o código da equipe com a extensão desativada obtiveram a mesma sinuosidade e a mesma contagem de vértices em cada passo de \texttt{plano} nas três sementes. Com campo uniforme, as primeiras diferenças de posição antes da reamostragem foram da ordem de \(10^{-17}\) a \(10^{-16}\) m (Tabela~\ref{tab:neutral}). Nas curvas reamostradas dos 20 primeiros passos, o maior \(\lvert g_i-1\rvert\) foi \(2{,}22\times10^{-16}\). Na semente 4321, as duas variantes cortaram no passo 624 e selecionaram pares diferentes. O par do neutro estava a 49,986 m, próximo do limiar de 50 m. Na semente 9999, a contagem de vértices já diferia antes da primeira divergência registrada na escolha do par. O padrão depende da semente.
+
+\begin{tabelainline}
+\caption{Verificações executadas na cópia instrumentada.}
+\label{tab:validation}
+\begin{tabularx}{\columnwidth}{@{}P{0.27\columnwidth}Y@{}}
+\toprule
+Verificação & Resultado\\
+\midrule
+Neutralidade a 50 passos & Uma semente, mesma contagem de vértices e máximo das distâncias entre pontos correspondentes \(\le10^{-9}\) m.\\
+Regressões do operador & Inflexão, saturação, retorno neutro, campos inválidos e desativação passaram nos casos testados.\\
+Amostragem local & As duas mobilidades e a guarda para média infinita passaram.\\
+Leitura de raster & PNGs de \(100\times100\) e \(400\times400\) passaram.\\
+Alinhamento de entrada & \(217\) pontos no domínio. A simulação de verificação a \(w=5\) m terminou com valores finitos.\\
+\bottomrule
+\end{tabularx}
+\end{tabelainline}
+
+A verificação de neutralidade a 50 passos (Tabela~\ref{tab:validation}) compara a extensão ativada e desativada no mesmo executável e usa a semente 1234. Os demais testes registram o comportamento sob os casos definidos, incluindo a rejeição de uma média infinita. O segundo executável é usado no diagnóstico de longo prazo para acompanhar a referência separadamente.
+
+\begin{tabelainline}
+\caption{Tempo mediano em geometria congelada por cópia e chamada de migração, em \(\mu\mathrm{s}\). São 36 blocos pareados por cenário e modo.}
+\label{tab:frozen}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Cenário & Inativo & Uniforme & Eixo & Margem\\
+\midrule
+Litologia plana & 9,66 & 28,17 & 26,91 & 28,27\\
+Terreno senoidal & 11,71 & 36,32 & 34,91 & 36,33\\
+São Francisco & 22,77 & 67,40 & 64,10 & 67,30\\
+\bottomrule
+\end{tabular}
+\end{tabelainline}
+
+Na geometria congelada, o campo uniforme e o heterogêneo tiveram tempos próximos quando ambos consultaram a margem (Tabela~\ref{tab:frozen}). Com a consulta ativa, a mediana foi cerca de três vezes a da rotina inativa nesse ensaio, que inclui a cópia do canal e exclui as demais fases. Em \texttt{terreno}, a diferença relativa mediana pareada entre a margem e o modo inativo foi de 198,5\%, com intervalo interquartil de 179,2\% a 207,8\%.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\columnwidth]{fases.pdf}
+\caption{Tempos acumulados por fase em \texttt{terreno}, 500 passos, na rodada complementar. Cada barra usa as medianas de fase de nove execuções. A soma de medianas de fases pode diferir da mediana da soma.}
+\label{fig:phases}
+\end{figure}
+
+Na rodada completa de \texttt{terreno} a 500 passos, a mediana das diferenças pareadas da soma dos tempos de fase frente ao original foi de \(+0{,}91\%\) no neutro e \(+13{,}04\%\) na margem heterogênea. Os pares do neutro variaram de \(-6{,}34\%\) a \(+14{,}40\%\). A média de vértices processados por passo foi 711,6 no original e 761,5 no heterogêneo. O tempo mediano de cálculo das taxas subiu de 0,624 para 0,797 s. O tempo de migração subiu de 0,009 para 0,024 s. Os cortes e a reamostragem também consumiram mais tempo (Fig.~\ref{fig:phases}). Nessa configuração, a diferença da fase de migração é pequena frente à diferença das demais fases.
