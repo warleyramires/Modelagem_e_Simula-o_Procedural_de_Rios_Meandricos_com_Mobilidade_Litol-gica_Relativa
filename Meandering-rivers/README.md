@@ -140,6 +140,10 @@ O artigo original e os materiais do projeto estão em
 baseline e a contribuição da equipe está em
 [Docs/DIFF_ORIGINAL_VS_EQUIPE.md](Docs/DIFF_ORIGINAL_VS_EQUIPE.md).
 
+## Uso de ferramentas de Inteligência Artificial
+
+Ferramentas de Inteligência Artificial (como Gemini, ChatGPT e assistentes de programação em ambiente IDE) foram utilizadas como apoio na compreensão das equações do artigo-base, na estruturação de casos de teste automatizados e scripts de coleta/visualização do benchmark, e na revisão de organização e formatação do artigo em $\text{\LaTeX}$. Todo código incorporado, resultados experimentais, dados georreferenciados e referências bibliográficas foram revisados, executados e validados pela equipe.
+
 ## Licença e atribuição
 
 O código de referência possui licença MIT. A utilização do método original
