@@ -1,0 +1,9 @@
+{
+  "year": 1985,
+  "acquisition_date": "1985-09-06",
+  "ndwi_threshold": 0.1,
+  "water_pixels": 52666,
+  "skeleton_pixels": 1611,
+  "centerline_points": 217,
+  "cloud_cover": 5.0
+}

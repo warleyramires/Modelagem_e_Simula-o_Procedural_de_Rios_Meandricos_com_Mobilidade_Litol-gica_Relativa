@@ -1,0 +1,17 @@
+{
+  "name": "rio_sao_francisco_juazeiro_petrolina_historico",
+  "source": "Landsat Collection 2 Level-2 via Planetary Computer STAC",
+  "bbox_wgs84": [-40.65, -9.55, -40.35, -9.25],
+  "target_srs": "EPSG:31984",
+  "initial_year": 1985,
+  "epochs": [1985, 1995, 2005, 2015, 2020, 2025],
+  "centerline_points": 217,
+  "extraction": {
+    "index": "NDWI=(Green-NIR)/(Green+NIR)",
+    "threshold": 0.1,
+    "cloud_mask": "Landsat QA_PIXEL bits 1,2,3,4,5",
+    "uncertainty_m": 30,
+    "review": "automatic mask, skeleton medial path and extraction_metrics.json"
+  },
+  "note": "A época 2025 usa a cena de 2024-10-27, a mais recente disponível sem usar dados posteriores ao ano-alvo. As linhas são referências geométricas extraídas, não verdade absoluta de erosão."
+}
