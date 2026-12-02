@@ -87,3 +87,18 @@ REAL_RIVER_DATA_DIR="$PWD/Resources/real_river" \
 O resultado inclui `rio_real` com 500, 750, 1000 e 1500 passos. A baseline
 ignora `lithology.png`; a versão modificada usa o mesmo campo para a variante
 litológica.
+
+## Referência histórica
+
+`download_landsat_history.py` consulta o catálogo público Landsat Collection 2
+e salva as bandas Green, NIR e QA_PIXEL em `Resources/real_river/historical_raw_*/`.
+Esses arquivos brutos são ignorados pelo Git. Em seguida,
+`extract_historical_centerline.py` calcula NDWI, remove nuvens, extrai o
+esqueleto do corpo d'água e grava uma linha central por época em
+`Resources/real_river/historical/`.
+
+O comparativo histórico é executado por
+`compare_historical_centerlines.py`; o resumo é produzido por
+`summarize_historical_validation.py`. Ele calcula erro médio, RMSE, erro máximo
+e classifica o resultado como `modificado melhor`, `comparável` ou
+`original melhor`, usando 30 m de incerteza inicial e 5% de diferença relativa.

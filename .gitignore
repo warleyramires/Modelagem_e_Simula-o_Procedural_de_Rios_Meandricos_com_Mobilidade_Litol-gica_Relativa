@@ -1,0 +1,6 @@
+Docs/.build_relatorio/
+Docs/__pycache__/
+Relatorio_Completo_Rios_Meandricos.pdf
+Docs/gerar_relatorio.py
+Docs/gerar_relatorio.sh
+Docs/Relatorio_Completo_Rios_Meandricos.tex

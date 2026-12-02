@@ -85,3 +85,16 @@ Os executáveis também aceitam uma duração explícita:
 O relatório separa o overhead estrutural (`modificado_neutro`), o custo da
 consulta litológica (`modificado_litologico` contra `modificado_neutro`) e o
 efeito total em relação à baseline.
+
+## Validação histórica
+
+Os resultados históricos ficam separados do benchmark sintético em:
+
+- `results/historical_raw.csv`;
+- `results/historical_summary.csv`;
+- `results/RELATORIO_VALIDACAO_HISTORICA.md`.
+
+As linhas de 1985, 1995, 2005, 2015, 2020 e 2025 são extraídas de imagens
+Landsat por NDWI. A simulação começa na linha de 1985 e usa passos equivalentes
+ao intervalo de anos até cada referência. `reference_centerline_rmse` e
+`reference_centerline_max_error` complementam o erro médio existente.

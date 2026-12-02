@@ -47,3 +47,5 @@ __pycache__/
 # versionados devido ao tamanho dos arquivos.
 Resources/real_river/*/raw/
 Resources/real_river/*/intermediate/
+Resources/real_river/historical_raw/
+Resources/real_river/historical_raw_*/
