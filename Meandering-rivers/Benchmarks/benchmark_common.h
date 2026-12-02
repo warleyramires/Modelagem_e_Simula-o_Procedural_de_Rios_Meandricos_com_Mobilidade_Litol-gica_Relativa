@@ -22,6 +22,8 @@ struct BenchmarkMetrics
 	double finalLinearLength = 0.0;
 	double maxLateralDisplacement = 0.0;
 	double referenceCenterlineError = -1.0;
+	double referenceCenterlineRmse = -1.0;
+	double referenceCenterlineMaxError = -1.0;
 	int finalPointCount = 0;
 	int invalidValues = 0;
 };
@@ -281,15 +283,22 @@ inline BenchmarkMetrics MeasureChannel(Channel& channel,
 	if (referencePoints.size() >= 2 && channel.Size() >= 2)
 	{
 		double error = 0.0;
+		double squaredError = 0.0;
+		double maximumError = 0.0;
 		for (int i = 0; i < channel.Size(); i++)
 		{
 			const double ratio = double(i) / double(channel.Size() - 1);
 			const int referenceIndex = Math::Clamp(
 				int(ratio * double(referencePoints.size() - 1)),
 				0, int(referencePoints.size() - 1));
-			error += Magnitude(channel.Point(i) - referencePoints[referenceIndex]);
+			const double distance = Magnitude(channel.Point(i) - referencePoints[referenceIndex]);
+			error += distance;
+			squaredError += distance * distance;
+			maximumError = Math::Max(maximumError, distance);
 		}
 		metrics.referenceCenterlineError = error / double(channel.Size());
+		metrics.referenceCenterlineRmse = std::sqrt(squaredError / double(channel.Size()));
+		metrics.referenceCenterlineMaxError = maximumError;
 	}
 	return metrics;
 }
@@ -299,6 +308,7 @@ inline void WriteCsvHeader(std::ostream& output)
 	output << "variant,scenario,steps,seed,repeat,total_time_ns,time_per_step_ns,"
 		<< "final_sinuosity,final_curvilinear_length,final_linear_length,"
 		<< "max_lateral_displacement,reference_centerline_error,"
+		<< "reference_centerline_rmse,reference_centerline_max_error,"
 		<< "final_point_count,invalid_values\n";
 }
 
@@ -316,5 +326,7 @@ inline void WriteCsvRow(std::ostream& output,
 		<< metrics.finalSinuosity << ',' << metrics.finalCurvilinearLength << ','
 		<< metrics.finalLinearLength << ',' << metrics.maxLateralDisplacement << ','
 		<< metrics.referenceCenterlineError << ','
+		<< metrics.referenceCenterlineRmse << ','
+		<< metrics.referenceCenterlineMaxError << ','
 		<< metrics.finalPointCount << ',' << metrics.invalidValues << '\n';
 }

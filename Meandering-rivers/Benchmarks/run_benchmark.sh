@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPOSITORY="$(cd "$ROOT/.." && pwd)"
 BASELINE_COMMIT="c86c93a"
 REPETITIONS="${BENCHMARK_REPETITIONS:-100}"
-RESULTS="$ROOT/Benchmarks/results"
+RESULTS="${BENCHMARK_RESULTS_DIR:-$ROOT/Benchmarks/results}"
 TEMP="$(mktemp -d)"
 trap 'rm -rf "$TEMP"' EXIT
 
@@ -53,11 +53,21 @@ printf '%s\n' "compiler,$(g++ --version | head -n 1)" >> "$ENVIRONMENT"
 printf '%s\n' "flags,-std=c++17 -O2" >> "$ENVIRONMENT"
 printf '%s\n' "system,$(uname -srmo)" >> "$ENVIRONMENT"
 
-SCENARIOS=(plano litologia_plana terreno relevo_litologia avulsao)
-if [[ -n "${REAL_RIVER_DATA_DIR:-}" ]]; then
-	SCENARIOS+=(rio_real)
+if [[ -n "${BENCHMARK_SCENARIOS:-}" ]]; then
+	read -r -a SCENARIOS <<< "$BENCHMARK_SCENARIOS"
+else
+	SCENARIOS=(plano litologia_plana terreno relevo_litologia avulsao)
 fi
-STEPS=(500 750 1000 1500)
+if [[ -n "${REAL_RIVER_DATA_DIR:-}" ]]; then
+	if [[ -z "${BENCHMARK_SCENARIOS:-}" ]]; then
+		SCENARIOS+=(rio_real)
+	fi
+fi
+if [[ -n "${BENCHMARK_STEPS:-}" ]]; then
+	read -r -a STEPS <<< "$BENCHMARK_STEPS"
+else
+	STEPS=(500 750 1000 1500)
+fi
 : > "$TEMP/original-all.csv"
 first_original=1
 
