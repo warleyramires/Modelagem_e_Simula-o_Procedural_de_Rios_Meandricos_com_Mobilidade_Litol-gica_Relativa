@@ -55,6 +55,13 @@ def longest_skeleton_path(skeleton):
 	return list(reversed(path))
 
 
+def orient_downstream(points):
+	# Rio São Francisco em Juazeiro/Petrolina escoa de SW para NE.
+	if len(points) >= 2 and (points[0, 0] + points[0, 1]) > (points[-1, 0] + points[-1, 1]):
+		return points[::-1].copy()
+	return points
+
+
 def resample(points, count):
 	points = np.asarray(points, dtype=np.float64)
 	distance = np.sqrt(np.sum(np.diff(points, axis=0) ** 2, axis=1))
@@ -120,6 +127,7 @@ def main():
 		-20000.0 + (world[:, 0] - xmin) / (xmax - xmin) * 40000.0,
 		-20000.0 + (world[:, 1] - ymin) / (ymax - ymin) * 40000.0,
 	])
+	normalized = orient_downstream(normalized)
 	args.output_dir.mkdir(parents=True, exist_ok=True)
 	write_csv(args.output_dir / "centerline.csv", normalized)
 	with rasterio.open(args.output_dir / "water_mask.tif", "w", driver="GTiff", height=water.shape[0], width=water.shape[1], count=1, dtype="uint8", transform=transform, crs=source_crs) as destination:

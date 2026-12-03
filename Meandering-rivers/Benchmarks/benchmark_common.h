@@ -23,6 +23,7 @@ struct BenchmarkMetrics
 	double maxLateralDisplacement = 0.0;
 	double referenceCenterlineError = -1.0;
 	double referenceCenterlineRmse = -1.0;
+	double referenceCenterlineP95 = -1.0;
 	double referenceCenterlineMaxError = -1.0;
 	int finalPointCount = 0;
 	int invalidValues = 0;
@@ -255,6 +256,33 @@ inline void RunScenarioSteps(Simulation& simulation, const std::string& scenario
 	simulation.Step(steps);
 }
 
+inline double PointToSegmentDistance(const Vector2& p,
+	const Vector2& a,
+	const Vector2& b)
+{
+	const Vector2 ab = b - a;
+	const Vector2 ap = p - a;
+	const double ab2 = ab.x * ab.x + ab.y * ab.y;
+	if (ab2 <= 1.0e-18)
+		return Magnitude(ap);
+	const double t = Math::Clamp((ap.x * ab.x + ap.y * ab.y) / ab2, 0.0, 1.0);
+	const Vector2 proj(a.x + t * ab.x, a.y + t * ab.y);
+	return Magnitude(p - proj);
+}
+
+inline double DistanceToPolyline(const Vector2& p,
+	const std::vector<Vector2>& polyline)
+{
+	double best = std::numeric_limits<double>::infinity();
+	for (size_t i = 0; i + 1 < polyline.size(); i++)
+	{
+		const double d = PointToSegmentDistance(p, polyline[i], polyline[i + 1]);
+		if (d < best)
+			best = d;
+	}
+	return best;
+}
+
 inline BenchmarkMetrics MeasureChannel(Channel& channel,
 	const std::vector<Vector2>& initialPoints,
 	const std::vector<Vector2>& referencePoints,
@@ -282,23 +310,90 @@ inline BenchmarkMetrics MeasureChannel(Channel& channel,
 	}
 	if (referencePoints.size() >= 2 && channel.Size() >= 2)
 	{
-		double error = 0.0;
-		double squaredError = 0.0;
-		double maximumError = 0.0;
+		std::vector<Vector2> simPoints;
+		simPoints.reserve(size_t(channel.Size()));
 		for (int i = 0; i < channel.Size(); i++)
+			simPoints.push_back(channel.Point(i));
+
+		// Eixo longitudinal principal definido pelas extremidades da curva inicial
+		// (ou da referência, caso initialPoints seja degenerado), para restringir
+		// a distância simétrica à faixa de sobreposição comum e evitar artefatos
+		// de truncamento nas bordas de máscaras NDWI.
+		const std::vector<Vector2>& axisSource = initialPoints.size() >= 2 ? initialPoints : referencePoints;
+		const Vector2 origin = axisSource.front();
+		const Vector2 chord = axisSource.back() - axisSource.front();
+		const double chordLen = Magnitude(chord);
+		const bool useOverlap = chordLen > 1.0e-6;
+		const Vector2 axis = useOverlap ? Vector2(chord.x / chordLen, chord.y / chordLen) : Vector2(1.0, 0.0);
+
+		auto project = [&](const Vector2& pt) {
+			return (pt.x - origin.x) * axis.x + (pt.y - origin.y) * axis.y;
+		};
+
+		double lo = -std::numeric_limits<double>::infinity();
+		double hi = std::numeric_limits<double>::infinity();
+		if (useOverlap)
 		{
-			const double ratio = double(i) / double(channel.Size() - 1);
-			const int referenceIndex = Math::Clamp(
-				int(ratio * double(referencePoints.size() - 1)),
-				0, int(referencePoints.size() - 1));
-			const double distance = Magnitude(channel.Point(i) - referencePoints[referenceIndex]);
-			error += distance;
-			squaredError += distance * distance;
-			maximumError = Math::Max(maximumError, distance);
+			double simMin = std::numeric_limits<double>::infinity();
+			double simMax = -std::numeric_limits<double>::infinity();
+			for (const Vector2& pt : simPoints)
+			{
+				const double s = project(pt);
+				simMin = Math::Min(simMin, s);
+				simMax = Math::Max(simMax, s);
+			}
+			double refMin = std::numeric_limits<double>::infinity();
+			double refMax = -std::numeric_limits<double>::infinity();
+			for (const Vector2& pt : referencePoints)
+			{
+				const double s = project(pt);
+				refMin = Math::Min(refMin, s);
+				refMax = Math::Max(refMax, s);
+			}
+			if (Math::Max(simMin, refMin) < Math::Min(simMax, refMax))
+			{
+				lo = Math::Max(simMin, refMin);
+				hi = Math::Min(simMax, refMax);
+			}
 		}
-		metrics.referenceCenterlineError = error / double(channel.Size());
-		metrics.referenceCenterlineRmse = std::sqrt(squaredError / double(channel.Size()));
-		metrics.referenceCenterlineMaxError = maximumError;
+
+		std::vector<double> distances;
+		distances.reserve(simPoints.size() + referencePoints.size());
+		for (const Vector2& pt : simPoints)
+		{
+			const double s = project(pt);
+			if (s >= lo && s <= hi)
+				distances.push_back(DistanceToPolyline(pt, referencePoints));
+		}
+		for (const Vector2& pt : referencePoints)
+		{
+			const double s = project(pt);
+			if (s >= lo && s <= hi)
+				distances.push_back(DistanceToPolyline(pt, simPoints));
+		}
+
+		if (!distances.empty())
+		{
+			double sum = 0.0;
+			double sumSq = 0.0;
+			double maximumError = 0.0;
+			for (double d : distances)
+			{
+				sum += d;
+				sumSq += d * d;
+				maximumError = Math::Max(maximumError, d);
+			}
+			std::sort(distances.begin(), distances.end());
+			const size_t p95Index = Math::Min(
+				distances.size() - 1,
+				size_t(std::ceil(0.95 * double(distances.size()))) > 0
+					? size_t(std::ceil(0.95 * double(distances.size()))) - 1
+					: size_t(0));
+			metrics.referenceCenterlineError = sum / double(distances.size());
+			metrics.referenceCenterlineRmse = std::sqrt(sumSq / double(distances.size()));
+			metrics.referenceCenterlineP95 = distances[p95Index];
+			metrics.referenceCenterlineMaxError = maximumError;
+		}
 	}
 	return metrics;
 }
@@ -308,7 +403,8 @@ inline void WriteCsvHeader(std::ostream& output)
 	output << "variant,scenario,steps,seed,repeat,total_time_ns,time_per_step_ns,"
 		<< "final_sinuosity,final_curvilinear_length,final_linear_length,"
 		<< "max_lateral_displacement,reference_centerline_error,"
-		<< "reference_centerline_rmse,reference_centerline_max_error,"
+		<< "reference_centerline_rmse,reference_centerline_p95,"
+		<< "reference_centerline_max_error,"
 		<< "final_point_count,invalid_values\n";
 }
 
@@ -327,6 +423,7 @@ inline void WriteCsvRow(std::ostream& output,
 		<< metrics.finalLinearLength << ',' << metrics.maxLateralDisplacement << ','
 		<< metrics.referenceCenterlineError << ','
 		<< metrics.referenceCenterlineRmse << ','
+		<< metrics.referenceCenterlineP95 << ','
 		<< metrics.referenceCenterlineMaxError << ','
 		<< metrics.finalPointCount << ',' << metrics.invalidValues << '\n';
 }

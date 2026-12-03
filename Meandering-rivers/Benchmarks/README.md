@@ -95,6 +95,10 @@ Os resultados históricos ficam separados do benchmark sintético em:
 - `results/RELATORIO_VALIDACAO_HISTORICA.md`.
 
 As linhas de 1985, 1995, 2005, 2015, 2020 e 2025 são extraídas de imagens
-Landsat por NDWI. A simulação começa na linha de 1985 e usa passos equivalentes
-ao intervalo de anos até cada referência. `reference_centerline_rmse` e
-`reference_centerline_max_error` complementam o erro médio existente.
+Landsat por NDWI e orientadas no sentido real de escoamento (SW para NE). A
+simulação começa na linha de 1985 e usa passos equivalentes ao intervalo de anos
+até cada referência. O erro geométrico usa distância simétrica ponto-segmento na
+faixa longitudinal de sobreposição comum (`reference_centerline_error`,
+`reference_centerline_rmse`, `reference_centerline_p95` e
+`reference_centerline_max_error`), evitando artefatos de truncamento nas bordas
+das máscaras NDWI.
