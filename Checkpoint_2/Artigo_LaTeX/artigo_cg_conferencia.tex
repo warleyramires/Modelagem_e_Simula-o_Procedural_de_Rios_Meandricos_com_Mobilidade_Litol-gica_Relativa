@@ -54,7 +54,7 @@ Instituto Federal do Norte de Minas Gerais (IFNMG), Campus Montes Claros\par
 \begin{minipage}{0.97\textwidth}
 \small
 \noindent\textbf{Resumo.}
-Estendemos a implementação pública do simulador de Paris et al. com um campo adimensional de mobilidade litológica relativa \(E(x,y)\). A extensão consulta a margem externa, a meia largura do eixo, e usa as duas margens quando a curvatura é próxima de zero. A razão entre a amostra e a média da grade, limitada ao intervalo de 0,25 a 2, multiplica a taxa de migração. A extensão é ativada ao fornecer o campo. Nas 216 execuções arquivadas, a mediana do tempo com campo uniforme excedeu a referência em no máximo 5\% para 23 das 24 configurações. Na configuração restante, o acréscimo foi de 7,25\%. Todas as execuções arquivadas terminaram com sinuosidade acima de 1,5. Os testes complementares isolam o efeito da escolha da margem e medem a separação geométrica entre traçados reamostrados. O recorte do Rio São Francisco demonstra o uso de insumos georreferenciados com mobilidades qualitativas, sem avaliar a evolução histórica do trecho.
+Estendemos a implementação pública do simulador de Paris et al. com um campo adimensional de mobilidade litológica relativa \(E(x,y)\). A extensão consulta a margem externa, a meia largura do eixo, e usa as duas margens quando a curvatura é próxima de zero. A razão entre a amostra e a média da grade, limitada ao intervalo de 0,25 a 2, multiplica a taxa de migração. A extensão é ativada ao fornecer o campo. Nas 216 execuções arquivadas, a mediana do tempo com campo uniforme excedeu a referência em no máximo 5\% para 23 das 24 configurações. Na configuração restante, o acréscimo foi de 7,25\%. Todas as execuções arquivadas terminaram com sinuosidade acima de 1,5. Os testes complementares isolam o efeito da escolha da margem e medem a separação geométrica entre traçados reamostrados. No recorte do Rio São Francisco em Juazeiro/Petrolina, confrontamos simulações a partir de 1985 com cinco linhas centrais Landsat/NDWI até 2025 (45 execuções): todas as épocas ficaram classificadas como comparáveis dentro da incerteza nominal de 30 m, com acréscimo sistemático de 2,7 a 21,3 m na variante litológica devido à saturação \(g_i=2\) sobre aluviões N4a frente a um canal regulado de baixa migração real.
 
 \vspace{3pt}
 \noindent\textbf{Palavras-chave.} Computação Gráfica, modelagem procedural de terrenos, rios meândricos, mobilidade litológica.
@@ -62,7 +62,7 @@ Estendemos a implementação pública do simulador de Paris et al. com um campo 
 \vspace{5pt}
 \begin{otherlanguage}{english}
 \noindent\textbf{Abstract.}
-We extend the public implementation of the Paris et al. simulator with a dimensionless relative lithologic mobility field \(E(x,y)\). The extension samples the outer bank, half a channel width from the centerline, and uses both banks when curvature is close to zero. The ratio of the sample to the grid mean multiplies the migration rate after clamping to 0.25--2. Supplying the field enables the extension. Across 216 archived runs, the uniform-field median runtime was no more than 5\% above the baseline in 23 of 24 settings. The remaining setting showed a 7.25\% increase. All archived runs ended with sinuosity above 1.5. Additional tests isolate the effect of bank sampling and measure geometric separation between resampled trajectories. A section of the São Francisco River demonstrates the use of georeferenced inputs with qualitative mobility values. The study covers the simulated response. Historical channel evolution remains untested.
+We extend the public implementation of the Paris et al. simulator with a dimensionless relative lithologic mobility field \(E(x,y)\). The extension samples the outer bank, half a channel width from the centerline, and uses both banks when curvature is close to zero. The ratio of the sample to the grid mean multiplies the migration rate after clamping to 0.25--2. Supplying the field enables the extension. Across 216 archived runs, the uniform-field median runtime was no more than 5\% above the baseline in 23 of 24 settings. The remaining setting showed a 7.25\% increase. All archived runs ended with sinuosity above 1.5. Additional tests isolate the effect of bank sampling and measure geometric separation between resampled trajectories. On the Juazeiro/Petrolina reach of the São Francisco River, we compare simulations initialized from 1985 against five Landsat/NDWI centerlines up to 2025 (45 runs): all epochs rank as comparable within the 30 m pixel uncertainty, while the lithologic variant increases mean error by 2.7--21.3 m because \(g_i=2\) saturation over N4a alluvium accelerates migration on a regulated reach with low observed movement.
 
 \vspace{3pt}
 \noindent\textbf{Keywords.} Computer graphics, procedural terrain modeling, meandering rivers, lithologic mobility.
@@ -79,7 +79,7 @@ Acrescentamos essa entrada à reimplementação C++ pública de Paris, que difer
 
 Investigamos duas hipóteses. Em \textbf{H1}, mantendo fixa a geometria inicial e a taxa cinemática, uma margem de mobilidade menor produz menor deslocamento normal no primeiro passo, inclusive quando a consulta no eixo é neutra. A evolução por vários passos é um resultado separado, pois reamostragem e eventos topológicos mudam a trajetória. Em \textbf{H2}, sob \(E=1\), adotamos como meta prática um acréscimo de até 5\% na mediana do tempo do laço de simulação, por cenário e duração. A comparação de tempos completos e o ensaio com geometria congelada respondem a partes diferentes do custo. A primeira mede o efeito no laço. O segundo mede a operação de migração sobre os mesmos vértices.
 
-A contribuição consiste em integrar a consulta na margem à reimplementação pública, documentar a neutralidade algébrica do operador e avaliar o comportamento com controles pareados. Também preparamos dois recortes georreferenciados do São Francisco. Um deles entra no benchmark. O outro documenta a preparação com uma fonte cartográfica diferente.
+A contribuição consiste em integrar a consulta na margem à reimplementação pública, documentar a neutralidade algébrica do operador e avaliar o comportamento com controles pareados. Também preparamos dois recortes georreferenciados do São Francisco e realizamos uma validação histórica multitemporal em Juazeiro/Petrolina com seis linhas centrais Landsat/NDWI de 1985 a 2025. O segundo recorte documenta a preparação com uma fonte cartográfica diferente.
 
 \section{Trabalhos relacionados e referência}\label{sec:related}
 
@@ -157,7 +157,7 @@ Componente & Responsabilidade\\
 \texttt{Code/Source} & Consulta litológica, migração e integração ao laço.\\
 \texttt{Tests} & Regressão numérica, leitura de PNG e alinhamento.\\
 \texttt{Benchmarks} & Condições de execução e resultados por semente.\\
-\texttt{Tools} & Preparação dos recortes cartográficos.\\
+\texttt{Tools} & Preparação cartográfica e validação histórica Landsat/NDWI.\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -256,6 +256,14 @@ A sinuosidade é medida no estado final. Apresentamos as médias por célula e o
 
 \input{diagnostico_metodo.tex}
 
+\subsection{Validação histórica multitemporal}
+
+Para confrontar o simulador com observações reais em múltiplas datas, extraímos seis linhas centrais históricas de Juazeiro/Petrolina a partir de cenas Landsat Collection 2 Level-2 de 30 m \parencite{landsatc2}: 1985 (06/09/1985, TM), 1995 (02/11/1994, TM), 2005 (15/10/2005, TM), 2015 (14/12/2015, OLI), 2020 (16/10/2020, OLI) e 2025 (27/10/2024, OLI-2), todas com baixa cobertura de nuvens. Em cada cena, filtramos pixels válidos pela banda \texttt{qa\_pixel}, calculamos o índice de água NDWI \parencite{mcfeeters1996ndwi} com limiar \(0{,}10\), aplicamos fechamento morfológico e selecionamos o maior componente conexo. O caminho mais longo do esqueleto é reprojetado para EPSG:31984, normalizado para \([-20000,20000]^2\) m, reamostrado em 217 vértices e orientado no sentido real de escoamento (SW para NE).
+
+A linha de 1985 serve de estado inicial no mesmo par \texttt{terrain.png}/\texttt{lithology.png} de Juazeiro/Petrolina, com \(w=5\) m e \(\Delta s=50\) m. Com \(\Delta t=9\,460\,800\) s (109,5 dias/passo), os intervalos até 1995, 2005, 2015, 2020 e 2025 correspondem a 33, 67, 100, 117 e 133 passos. Executamos as três variantes nas três sementes (45 simulações no total), compiladas com GCC 16.1.0 (MinGW-w64, \texttt{-std=c++17 -O2}).
+
+Para evitar artefatos de orientação ou truncamento nas bordas das máscaras NDWI (especialmente em 1995 e na estiagem de 2020), medimos a distância simétrica ponto-segmento (média, RMSE, \(D_{95}\) e máximo) restrita à faixa longitudinal de sobreposição comum ao longo da corda SW--NE da linha de 1985. Classificamos \texttt{modificado\_litologico} como melhor quando reduz o erro médio em pelo menos 5\% e mais de 30 m (incerteza nominal de um pixel Landsat), comparável quando a diferença absoluta fica abaixo desse limiar e \texttt{original} melhor no caso inverso.
+
 \section{Resultados}\label{sec:results}
 
 \subsection{Benchmark arquivado}
@@ -286,6 +294,8 @@ No teste de alinhamento, a média de \(h_{\rm sim}\) nos 217 pontos do eixo foi 
 
 \input{diagnostico_resultados.tex}
 
+\input{validacao_historica.tex}
+
 \FloatBarrier
 \section{Discussão}\label{sec:discussion}
 
@@ -297,13 +307,13 @@ A geometria inicial e a discretização condicionam a resposta. A reamostragem p
 
 O experimento de desempenho agrega tempos com uma única observação por semente na rodada arquivada. Uma segunda coleta com ordem intercalada e repetições por semente reduziria a influência da máquina no laço inteiro. Os diagnósticos congelados descrevem a operação de migração e incluem sua cópia de trabalho. Sua medida não se transfere diretamente para a aplicação completa, que também calcula taxas e reamostra o canal. O benchmark desativa renderização e mede um canal por execução. O custo de edição interativa de redes permanece em aberto.
 
-Em Juazeiro/Petrolina, a margem fica a 25 m do eixo no benchmark arquivado e a 2,5 m na coleta geométrica, em um raster de 100 m/px. A largura e a plataforma diferentes limitam a comparação direta entre as séries. O ganho pode saturar em 2 mesmo quando \(E\) varia, pois \(\bar E\) vale cerca de 0,71. O cenário demonstra o alinhamento e a resposta a um campo de mobilidades atribuídas. A composição das margens em escala métrica, a erodibilidade hidráulica e a trajetória histórica exigiriam observações próprias. O repositório não contém uma segunda linha central observada para esse trecho. O modelo mantém largura constante por canal e carece de deposição lateral e escavação vertical moduladas por litologia.
+Em Juazeiro/Petrolina, a margem fica a 25 m do eixo no benchmark arquivado e a 2,5 m na coleta geométrica e na validação histórica, em um raster de 100 m/px. A largura e a plataforma diferentes limitam a comparação direta entre as séries. O ganho satura em 2 sobre os aluviões N4a porque \(\bar E\) vale cerca de 0,71. A validação multitemporal de 1985 a 2025 mostra a consequência prática dessa saturação: sem calibração hidráulica de \(k_1\), \(w\) e da escala de \(E\), a modulação relativa amplifica a migração em um trecho regulado por barragem cujo deslocamento real permaneceu próximo de 45 a 84 m em quatro décadas, mantendo a diferença dentro da incerteza de 30 m do Landsat mas sem ganho preditivo sobre a baseline. Além disso, estiagens como a de 2020 fragmentam a máscara NDWI e reduzem a sobreposição comparável. O modelo mantém largura constante por canal e carece de deposição lateral e escavação vertical moduladas por litologia.
 
 \section{Conclusão}\label{sec:end}
 
-A extensão permite a um editor procedural controlar a migração pela mobilidade da margem externa. Nos ensaios de H1, mudar a classe da margem alterou o deslocamento normal com um eixo neutro. Em Juazeiro/Petrolina, as duas posições de amostragem atingiram o mesmo teto de mobilidade no traçado inicial. Essa diferença entre cenários estabelece onde a escolha da margem pode ser demonstrada com os insumos usados. A meta de H2 foi atingida em 23 das 24 combinações arquivadas. A trajetória do controle uniforme divergiu em horizontes longos, o que limita seu uso como estimativa isolada do custo.
+A extensão permite a um editor procedural controlar a migração pela mobilidade da margem externa. Nos ensaios de H1, mudar a classe da margem alterou o deslocamento normal com um eixo neutro. Em Juazeiro/Petrolina, as duas posições de amostragem atingiram o mesmo teto de mobilidade no traçado inicial. Essa diferença entre cenários estabelece onde a escolha da margem pode ser demonstrada com os insumos usados. A meta de H2 foi atingida em 23 das 24 combinações arquivadas. A trajetória do controle uniforme divergiu em horizontes longos, o que limita seu uso como estimativa isolada do custo, mas manteve coincidência numérica exata com a referência até 133 passos na série histórica.
 
-A próxima extensão deve desacoplar a largura do limiar de \textit{cutoff}, testar a convergência com \(\Delta s\le w\) no caso real e confrontar a trajetória simulada com linhas centrais de datas diferentes. Isso permitiria avaliar se a posição da margem acrescenta poder preditivo na resolução dos dados disponíveis.
+A validação multitemporal (1985--2025) indicou desempenho comparável dentro da incerteza de 30 m do Landsat e confirmou que a mobilidade relativa não calibrada serve ao controle procedural autoral sem melhorar a previsão em canais regulados de baixa migração. A próxima extensão deve desacoplar a largura do limiar de \textit{cutoff}, testar a convergência com \(\Delta s\le w\) no caso real e calibrar \(k_1\), \(w\) e a normalização de \(E\) contra séries multitemporais de rios aluviais não regulados.
 
 \balance
 \printbibliography[title={Referências}]

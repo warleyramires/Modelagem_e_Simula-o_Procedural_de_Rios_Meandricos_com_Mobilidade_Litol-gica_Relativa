@@ -1,0 +1,33 @@
+\subsection{Validação histórica multitemporal (1985--2025)}\label{sec:hist-results}
+
+\begin{table*}[!tp]
+\centering\small
+\caption{Validação histórica no trecho Juazeiro/Petrolina a partir da linha Landsat/NDWI de 1985 (\(w=5\) m, \(\Delta s=50\) m, três sementes por variante). O erro médio e \(D_{95}\) medem a distância simétrica ponto-segmento na faixa longitudinal de sobreposição comum. A variante \texttt{modificado\_neutro} coincidiu com \texttt{original} (+0,00\%) em todas as épocas.}
+\label{tab:historical}
+\begin{tabular}{@{}rrrrrrrrl@{}}
+\toprule
+Ano & Passos & Sobrep. & Estático (1985) & \multicolumn{2}{c}{Original / neutro (m)} & \multicolumn{2}{c}{Litológico (m)} & Classe\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+ &  & (\%) & Média (m) & Média & \(D_{95}\) & Média & \(D_{95}\) & (\(\Delta\) vs. orig.)\\
+\midrule
+1995 &  33 &  82,6 &  44,5 &  45,18 & 260,8 &  47,88 & 257,5 & Comparável (+5,95\%)\\
+2005 &  67 &  99,2 &  45,2 &  48,75 & 258,2 &  56,60 & 251,7 & Comparável (+16,12\%)\\
+2015 & 100 & 100,0 &  59,4 &  64,49 & 292,4 &  80,40 & 303,5 & Comparável (+24,68\%)\\
+2020 & 117 &  63,1 & 109,7 & 112,50 & 312,7 & 125,21 & 333,9 & Comparável (+11,30\%)\\
+2025 & 133 & 100,0 &  83,7 &  89,30 & 271,5 & 110,60 & 296,0 & Comparável (+23,85\%)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.96\textwidth]{historico.pdf}
+\caption{Validação histórica em Juazeiro/Petrolina (1985--2025). Em (a), mediana do erro médio simétrico na faixa de sobreposição comum em função da época de referência; a faixa sombreada destaca a estiagem de 2020 (sobreposição de 63,1\%) e a linha pontilhada marca 1 pixel Landsat (30 m). Em (b), detalhe espacial das linhas observadas e simuladas aos 133 passos (semente 1234), evidenciando a amplificação de meandros da variante litológica sob saturação \(g_i=2\) no corredor aluvial N4a.}
+\label{fig:historical}
+\end{figure*}
+
+Nas 45 execuções históricas (cinco datas, três variantes e três sementes), todas terminaram com zero valores inválidos. Em horizontes de 33 a 133 passos, \texttt{modificado\_neutro} reproduziu exatamente o erro médio, o RMSE e \(D_{95}\) da referência \texttt{original} (+0,00\% em todas as datas, Tabela~\ref{tab:historical}), confirmando a neutralidade prática em escalas multidecadais.
+
+Pelo critério combinado de 5\% e 30 m, todas as cinco épocas classificam-se como \textbf{comparáveis}, pois a diferença absoluta do erro médio entre \texttt{modificado\_litologico} e \texttt{original} variou de +2,70 m (1995) a +21,30 m (2025), sempre abaixo da incerteza nominal de um pixel Landsat (30 m). Ainda assim, o sinal do desvio é consistente em toda a série: o erro médio da variante litológica supera o da referência entre +5,95\% e +24,68\%, e ambas as variantes simuladas afastam-se gradualmente mais das observações do que a própria linha estática de 1985 (Fig.~\ref{fig:historical}a).
+
+Dois mecanismos físicos e numéricos explicam esse comportamento. Primeiro, o trecho Juazeiro/Petrolina encontra-se regulado a jusante da barragem de Sobradinho e exibiu baixa migração lateral observada em 40 anos: o desvio médio estático entre 1985 e 2025 ficou em 83,7 m (\(D_{95}=264{,}8\) m), com pico isolado de 109,7 m na cena de estiagem severa de 2020 (29.675 pixels de água contra 48.787 a 55.925 nos demais anos, reduzindo a sobreposição comum a 63,1\%). Segundo, como verificado na Seção~6.2, o eixo do canal percorre o corredor de aluviões holocênicos N4a (\(E=1{,}75\)) sobre uma grade de média \(\bar E\approx 0{,}71\), saturando o ganho em \(g_i=2\) em quase todo o trajeto. Sem calibração hidráulica de \(k_1\) e \(w\), essa saturação acelera a migração onde o canal real permanece praticamente estável: aos 133 passos, a sinuosidade mediana sobe de 1,329 (\texttt{original}, 56,1 km) para 1,719 (\texttt{modificado\_litologico}, 72,6 km), gerando ondulações de pequena escala visíveis na Fig.~\ref{fig:historical}b.
